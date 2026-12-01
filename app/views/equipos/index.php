@@ -2,40 +2,23 @@
 $usuario = $usuario ?? ($_SESSION['usuario'] ?? []);
 $equipos = $equipos ?? [];
 $totales = $totales ?? ['total' => 0, 'disponible' => 0, 'prestado' => 0, 'mantenimiento' => 0];
+$title = 'Equipos electrónicos | Sistema de Préstamo de Equipos';
+$active = 'equipos';
 function e($v): string { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); }
-?>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Equipos electrónicos | Sistema de Préstamo de Equipos</title>
-  <link rel="stylesheet" href="css/dashboard.css?v=4">
-</head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="index.php?action=equipos">Préstamos</a>
-      <nav class="nav" aria-label="Principal">
-        <a class="nav-link active" href="index.php?action=equipos">Equipos</a>
-        <a class="nav-link" href="#">Usuarios</a>
-        <a class="nav-link" href="#">Préstamos</a>
-        <a class="nav-link" href="#">Devoluciones</a>
-        <a class="nav-link" href="#">Mantenimiento</a>
-        <a class="nav-link" href="#">Multas</a>
-        <a class="nav-link nav-link-logout" href="index.php?action=logout">Salir</a>
-      </nav>
-    </div>
-  </header>
 
-  <main class="page">
+require __DIR__ . '/../layouts/header.php';
+?>
     <section class="page-head">
       <div>
         <h1>Equipos electrónicos</h1>
         <p>Consulta, filtra y gestiona los equipos registrados.</p>
       </div>
-      <a class="btn-add" href="#">+ Agregar equipo</a>
+      <div class="head-actions"><a class="btn-add" href="index.php?action=crear_equipo">+ Agregar equipo</a></div>
     </section>
+
+    <?php if (!empty($_SESSION['flash'])): $flash = $_SESSION['flash']; unset($_SESSION['flash']); ?>
+      <div class="flash flash-<?php echo e($flash['tipo']); ?>" role="status"><?php echo e($flash['texto']); ?></div>
+    <?php endif; ?>
 
     <section class="stats" aria-label="Resumen">
       <div class="stat">
@@ -58,11 +41,18 @@ function e($v): string { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8
 
     <section class="panel">
       <div class="panel-bar">
-        <input class="search" type="search" placeholder="Buscar por nombre o código" aria-label="Buscar">
-        <div class="chips">
-          <button type="button" class="chip active">Todos</button>
-          <button type="button" class="chip">Computadores</button>
-          <button type="button" class="chip">Audiovisual</button>
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+          <input class="search" id="buscador" type="search" placeholder="Buscar por nombre o código" aria-label="Buscar">
+        </div>
+        <div class="chips" role="group" aria-label="Filtros">
+          <button type="button" class="chip active" data-tipo="">Todos</button>
+          <?php foreach (($tipos ?? []) as $t): ?>
+            <button type="button" class="chip" data-tipo="<?php echo e(mb_strtolower($t['nombre_tipo'])); ?>"><?php echo e($t['nombre_tipo']); ?></button>
+          <?php endforeach; ?>
         </div>
       </div>
 
@@ -73,11 +63,14 @@ function e($v): string { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8
               <th>EQUIPO</th>
               <th>CÓDIGO</th>
               <th>CATEGORÍA</th>
-              <th>UBICACIÓN</th>
+              <th>AMBIENTE</th>
               <th>ESTADO</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody id="equiposBody">
+            <tr id="sinResultados" hidden>
+              <td colspan="5" class="empty">Ningún equipo coincide con el filtro.</td>
+            </tr>
             <?php if (empty($equipos)): ?>
               <tr>
                 <td colspan="5" class="empty">No hay equipos registrados.</td>
@@ -93,11 +86,12 @@ function e($v): string { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8
                   elseif (str_contains($ek, 'presta')) $cls .= ' badge-orange';
                   elseif (str_contains($ek, 'manten')) $cls .= ' badge-red';
                 ?>
-                <tr>
+                <tr data-tipo="<?php echo e(mb_strtolower((string) ($eq['nombre_tipo'] ?? ''))); ?>"
+                    data-texto="<?php echo e(mb_strtolower($nombre . ' ' . ($eq['serial'] ?? ''))); ?>">
                   <td class="name"><?php echo e($nombre !== '' ? $nombre : 'Equipo'); ?></td>
                   <td><?php echo e($eq['serial'] ?? ''); ?></td>
                   <td><?php echo e($eq['nombre_tipo'] ?? ''); ?></td>
-                  <td><?php echo e($eq['ubicacion'] ?? ''); ?></td>
+                  <td><?php echo e($eq['nombre_ambiente'] ?? '—'); ?></td>
                   <td><span class="<?php echo e($cls); ?>"><?php echo e($estado); ?></span></td>
                 </tr>
               <?php endforeach; ?>
@@ -107,13 +101,12 @@ function e($v): string { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8
       </div>
 
       <div class="panel-foot">
-        <span>Mostrando <?php echo count($equipos); ?> de <?php echo count($equipos); ?> equipos</span>
+        <span>Mostrando <span id="contador"><?php echo count($equipos); ?></span> de <?php echo count($equipos); ?> equipos</span>
         <div class="pager">
           <button type="button" disabled>Anterior</button>
           <button type="button" disabled>Siguiente</button>
         </div>
       </div>
     </section>
-  </main>
-</body>
-</html>
+<script src="js/equipos-listado.js?v=1"></script>
+<?php require __DIR__ . '/../layouts/footer.php'; ?>

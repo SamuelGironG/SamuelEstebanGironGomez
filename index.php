@@ -33,6 +33,9 @@ switch ($action) {
     case 'equipos':
         $equipoController->index();
         break;
+    case 'crear_equipo':
+        $equipoController->crear();
+        break;
     default:
         $authController->login();
         break;
