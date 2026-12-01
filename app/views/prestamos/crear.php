@@ -1,11 +1,12 @@
 <?php
+// Datos que entrega el controlador (si faltan, quedan vacíos).
+$usuario = isset($usuario) ? $usuario : (isset($_SESSION['usuario']) ? $_SESSION['usuario'] : []);
 // Variables que entrega PrestamoController::crear(): $usuario (quien tiene la sesión iniciada),
 // $equipos (los disponibles)
 $equipos = isset($equipos) ? $equipos : [];
 $manana = date('Y-m-d', strtotime('+1 day')); // la devolución no puede ser hoy ni antes
 $title = 'Solicitud de préstamo | Sistema de Préstamo de Equipos';
 $active = 'prestamos';
-require_once __DIR__ . '/../layouts/ayudas.php';
 
 require __DIR__ . '/../layouts/header.php';
 ?>
@@ -17,8 +18,9 @@ require __DIR__ . '/../layouts/header.php';
       </div>
     </div>
 
+    <?php // Aviso de una sola vez: lo guarda el controlador en la sesión; aquí se muestra y se borra. ?>
     <?php if (!empty($_SESSION['flash'])): $flash = $_SESSION['flash']; unset($_SESSION['flash']); ?>
-      <div class="flash flash-<?php echo e($flash['tipo']); ?>" role="status"><?php echo e($flash['texto']); ?></div>
+      <div class="flash flash-<?php echo htmlspecialchars($flash['tipo']); ?>" role="status"><?php echo htmlspecialchars($flash['texto']); ?></div>
     <?php endif; ?>
 
     <form id="formSolicitud" class="solicitud-grid" action="index.php?action=crear_prestamo" method="post">
@@ -30,11 +32,11 @@ require __DIR__ . '/../layouts/header.php';
           <div class="form-grid campo">
             <div class="form-group">
               <label for="documento">Documento</label>
-              <input type="text" id="documento" value="<?php echo e($usuario['documento']); ?>" readonly>
+              <input type="text" id="documento" value="<?php echo htmlspecialchars($usuario['documento']); ?>" readonly>
             </div>
             <div class="form-group">
               <label for="solicitante">Nombre</label>
-              <input type="text" id="solicitante" value="<?php echo e(trim($usuario['nombre'] . ' ' . $usuario['apellido'])); ?>" readonly>
+              <input type="text" id="solicitante" value="<?php echo htmlspecialchars(trim($usuario['nombre'] . ' ' . $usuario['apellido'])); ?>" readonly>
             </div>
           </div>
         </section>
@@ -50,13 +52,14 @@ require __DIR__ . '/../layouts/header.php';
               <?php else: ?>
                 <option value="" selected>Seleccionar equipo…</option>
               <?php endif; ?>
+              <?php // Una opción por equipo disponible; los data-... los usa prestamo-crear.js para mostrar la tarjeta. ?>
               <?php foreach ($equipos as $eq): ?>
                 <?php
                   $nombre = trim($eq['nombre_tipo'] . ' ' . $eq['nombre_marca'] . ' ' . $eq['nombre_modelo']);
                   $detalle = trim($eq['nombre_tipo'] . ' · ' . ($eq['nombre_ambiente'] != '' ? $eq['nombre_ambiente'] : 'Sin ambiente'));
                 ?>
-                <option value="<?php echo e($eq['serial']); ?>" data-nombre="<?php echo e($nombre); ?>" data-detalle="<?php echo e($detalle); ?>">
-                  <?php echo e($eq['serial'] . ' · ' . $nombre); ?>
+                <option value="<?php echo htmlspecialchars($eq['serial']); ?>" data-nombre="<?php echo htmlspecialchars($nombre); ?>" data-detalle="<?php echo htmlspecialchars($detalle); ?>">
+                  <?php echo htmlspecialchars($eq['serial'] . ' · ' . $nombre); ?>
                 </option>
               <?php endforeach; ?>
             </select>
@@ -80,12 +83,12 @@ require __DIR__ . '/../layouts/header.php';
           <div class="form-grid campo">
             <div class="form-group">
               <label for="fechaSolicitud">Fecha de solicitud</label>
-              <input type="text" id="fechaSolicitud" value="<?php echo e(date('d/m/Y')); ?>" readonly>
+              <input type="text" id="fechaSolicitud" value="<?php echo htmlspecialchars(date('d/m/Y')); ?>" readonly>
               <small>Se registra automáticamente.</small>
             </div>
             <div class="form-group">
               <label for="fechaDevolucion">Devolución programada</label>
-              <input type="date" id="fechaDevolucion" name="fecha_devolucion" min="<?php echo e($manana); ?>" required>
+              <input type="date" id="fechaDevolucion" name="fecha_devolucion" min="<?php echo htmlspecialchars($manana); ?>" required>
               <small>Debe ser posterior a hoy.</small>
             </div>
           </div>

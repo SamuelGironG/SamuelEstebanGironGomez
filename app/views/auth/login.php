@@ -1,4 +1,5 @@
 <?php
+// Mensaje de error y correo escrito (para no borrarlo si el inicio de sesión falla).
 $error = $error ?? '';
 $correo = $correo ?? '';
 ?>

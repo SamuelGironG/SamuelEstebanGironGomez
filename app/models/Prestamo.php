@@ -4,6 +4,7 @@ class Prestamo
 {
     private $db;
 
+    // Recibe la conexión a la base de datos (PDO).
     public function __construct($db)
     {
         $this->db = $db;

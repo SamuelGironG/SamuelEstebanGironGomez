@@ -11,11 +11,32 @@ $marcas = $marcas ?? [];
 $codigosExistentes = $codigosExistentes ?? [];
 $title = 'Crear equipos desde un archivo | Sistema de Préstamo de Equipos';
 $active = 'equipos';
-require_once __DIR__ . '/../layouts/ayudas.php';
 
 require __DIR__ . '/../layouts/header.php';
 ?>
     <?php
+      // Listas que necesita el JS para validar el archivo y que se muestran en las notas de formato.
+      $nombresTipos = [];
+      foreach ($tipos as $tipo) {
+          $nombresTipos[] = $tipo['nombre_tipo'];
+      }
+      $nombresMarcas = [];
+      foreach ($marcas as $marca) {
+          $nombresMarcas[] = $marca['nombre_marca'];
+      }
+      // Estados y ambientes: id => nombre (el archivo los escribe por nombre y el JS los pasa a id).
+      $nombresEstados = [];
+      $estadosPorId = [];
+      foreach ($estados as $estado) {
+          $nombresEstados[] = $estado['nombre_estado'];
+          $estadosPorId[$estado['id_estado']] = $estado['nombre_estado'];
+      }
+      $nombresAmbientes = [];
+      $ambientesPorId = [];
+      foreach ($ambientes as $ambiente) {
+          $nombresAmbientes[] = $ambiente['nombre_ambiente'];
+          $ambientesPorId[$ambiente['id_ambien']] = $ambiente['nombre_ambiente'];
+      }
       // Los códigos existentes van en mayúsculas para compararlos sin distinguir mayúsculas.
       $existentes = [];
       foreach ($codigosExistentes as $codigo) {
@@ -23,11 +44,11 @@ require __DIR__ . '/../layouts/header.php';
       }
     ?>
     <div class="bulk" id="bulk"
-         data-estados="<?php echo atributo((object) mapa($estados, 'id_estado', 'nombre_estado')); ?>"
-         data-ambientes="<?php echo atributo((object) mapa($ambientes, 'id_ambien', 'nombre_ambiente')); ?>"
-         data-tipos="<?php echo atributo(columna($tipos, 'nombre_tipo')); ?>"
-         data-marcas="<?php echo atributo(columna($marcas, 'nombre_marca')); ?>"
-         data-existentes="<?php echo atributo($existentes); ?>">
+         data-estados="<?php echo htmlspecialchars(json_encode((object) $estadosPorId)); ?>"
+         data-ambientes="<?php echo htmlspecialchars(json_encode((object) $ambientesPorId)); ?>"
+         data-tipos="<?php echo htmlspecialchars(json_encode($nombresTipos)); ?>"
+         data-marcas="<?php echo htmlspecialchars(json_encode($nombresMarcas)); ?>"
+         data-existentes="<?php echo htmlspecialchars(json_encode($existentes)); ?>">
       <a class="btn-outline btn-back" href="index.php?action=equipos">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
         Volver a equipos
@@ -36,8 +57,9 @@ require __DIR__ . '/../layouts/header.php';
       <h1 class="bulk-title">Crear equipos desde un archivo</h1>
       <p class="bulk-sub">Sube un archivo CSV o TXT, revisa los datos y registra todos los equipos de una vez.</p>
 
+      <?php // Aviso de una sola vez: lo guarda el controlador en la sesión; aquí se muestra y se borra. ?>
       <?php if (!empty($_SESSION['flash'])): $flash = $_SESSION['flash']; unset($_SESSION['flash']); ?>
-        <div class="flash flash-<?php echo e($flash['tipo']); ?>" role="status"><?php echo e($flash['texto']); ?></div>
+        <div class="flash flash-<?php echo htmlspecialchars($flash['tipo']); ?>" role="status"><?php echo htmlspecialchars($flash['texto']); ?></div>
       <?php endif; ?>
 
       <ol class="steps" aria-label="Progreso">
@@ -100,18 +122,10 @@ EQ-0011,Computador,Lenovo,Ambiente 4010,Disponible</pre>
           <ul class="checks">
             <li>La primera fila lleva los encabezados; el separador puede ser coma, punto y coma o tabulación.</li>
             <li>El código identifica al equipo y no puede repetirse ni ya existir en el inventario.</li>
-            <li>tipo debe ser uno de<?php if ($tipos): ?>: <?php
-              echo e(implode(', ', columna($tipos, 'nombre_tipo')));
-            ?><?php endif; ?>.</li>
-            <li>marca debe ser una de<?php if ($marcas): ?>: <?php
-              echo e(implode(', ', columna($marcas, 'nombre_marca')));
-            ?><?php endif; ?>.</li>
-            <li>estado se escribe con su nombre y debe existir en el sistema<?php if ($estados): ?> (<?php
-              echo e(implode(', ', columna($estados, 'nombre_estado')));
-            ?>)<?php endif; ?>.</li>
-            <li>ambiente se escribe con su nombre; puede ir vacío y, si lo llenas, debe existir en el sistema<?php if ($ambientes): ?> (<?php
-              echo e(implode(', ', columna($ambientes, 'nombre_ambiente')));
-            ?>)<?php endif; ?>. También puedes cambiarlo en la revisión, fila por fila.</li>
+            <li>tipo debe ser uno de<?php if ($tipos): ?>: <?php echo htmlspecialchars(implode(', ', $nombresTipos)); ?><?php endif; ?>.</li>
+            <li>marca debe ser una de<?php if ($marcas): ?>: <?php echo htmlspecialchars(implode(', ', $nombresMarcas)); ?><?php endif; ?>.</li>
+            <li>estado se escribe con su nombre y debe existir en el sistema<?php if ($estados): ?> (<?php echo htmlspecialchars(implode(', ', $nombresEstados)); ?>)<?php endif; ?>.</li>
+            <li>ambiente se escribe con su nombre; puede ir vacío y, si lo llenas, debe existir en el sistema<?php if ($ambientes): ?> (<?php echo htmlspecialchars(implode(', ', $nombresAmbientes)); ?>)<?php endif; ?>. También puedes cambiarlo en la revisión, fila por fila.</li>
           </ul>
         </section>
       </div>

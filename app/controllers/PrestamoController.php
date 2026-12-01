@@ -5,6 +5,7 @@ class PrestamoController
     private $prestamoModel;
     private $auth;
 
+    // Recibe el modelo de préstamos y el controlador de login (para exigir administrador).
     public function __construct($prestamoModel, $auth)
     {
         $this->prestamoModel = $prestamoModel;
@@ -28,6 +29,7 @@ class PrestamoController
             // El solicitante siempre es quien tiene la sesión iniciada, aunque el formulario envíe otro documento.
             $datos = $_POST;
             $datos['documento'] = $usuario['documento'];
+            // Con error se vuelve al formulario; si no, al historial con la posición en el turno.
             $resultado = $this->prestamoModel->crear($datos);
             if ($resultado['error'] != '') {
                 $this->redirigir('crear_prestamo', 'error', $resultado['error']);
@@ -50,6 +52,7 @@ class PrestamoController
             $id = (int) $_GET['id'];
         }
 
+        // Si el préstamo no existe, se vuelve al historial con un aviso.
         $prestamo = $this->prestamoModel->obtener($id);
         if (!$prestamo) {
             $this->redirigir('prestamos', 'error', 'El préstamo no existe.');

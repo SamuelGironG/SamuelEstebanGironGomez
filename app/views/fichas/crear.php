@@ -1,14 +1,18 @@
 <?php
+// Datos que entrega el controlador (si faltan, quedan vacíos).
+$jornadas = isset($jornadas) ? $jornadas : [];
+$ambientes = isset($ambientes) ? $ambientes : [];
+$niveles = isset($niveles) ? $niveles : [];
 // Variables que entrega FichaController::crear(): $jornadas, $ambientes, $niveles
 $usuario = $usuario ?? ($_SESSION['usuario'] ?? []);
 $title = 'Crear ficha | Sistema de Préstamo de Equipos';
 $active = 'usuarios';
-require_once __DIR__ . '/../layouts/ayudas.php';
 
 require __DIR__ . '/../layouts/header.php';
 ?>
+    <?php // Aviso de una sola vez: lo guarda el controlador en la sesión; aquí se muestra y se borra. ?>
     <?php if (!empty($_SESSION['flash'])): $flash = $_SESSION['flash']; unset($_SESSION['flash']); ?>
-      <div class="flash flash-<?php echo e($flash['tipo']); ?>" role="status"><?php echo e($flash['texto']); ?></div>
+      <div class="flash flash-<?php echo htmlspecialchars($flash['tipo']); ?>" role="status"><?php echo htmlspecialchars($flash['texto']); ?></div>
     <?php endif; ?>
 
     <div class="page-head page-head-simple">
@@ -39,8 +43,9 @@ require __DIR__ . '/../layouts/header.php';
             <label for="id_jornada">Jornada</label>
             <select id="id_jornada" name="id_jornada" required>
               <option value="">Seleccionar jornada</option>
+              <?php // Opciones de jornada, tomadas de la base de datos. ?>
               <?php foreach ($jornadas as $j): ?>
-                <option value="<?php echo (int) $j['id_jornada']; ?>"><?php echo e($j['nombre_jornada']); ?></option>
+                <option value="<?php echo (int) $j['id_jornada']; ?>"><?php echo htmlspecialchars($j['nombre_jornada']); ?></option>
               <?php endforeach; ?>
             </select>
           </div>
@@ -48,8 +53,9 @@ require __DIR__ . '/../layouts/header.php';
             <label for="nivel_forma">Nivel</label>
             <select id="nivel_forma" name="nivel_forma" required>
               <option value="">Seleccionar nivel</option>
+              <?php // Niveles: el número es el valor que se guarda en la ficha. ?>
               <?php foreach ($niveles as $valor => $nombre): ?>
-                <option value="<?php echo (int) $valor; ?>"><?php echo e($nombre); ?></option>
+                <option value="<?php echo (int) $valor; ?>"><?php echo htmlspecialchars($nombre); ?></option>
               <?php endforeach; ?>
             </select>
           </div>
@@ -58,7 +64,7 @@ require __DIR__ . '/../layouts/header.php';
             <select id="id_ambien" name="id_ambien">
               <option value="">Sin ambiente</option>
               <?php foreach ($ambientes as $a): ?>
-                <option value="<?php echo (int) $a['id_ambien']; ?>"><?php echo e($a['nombre_ambiente']); ?></option>
+                <option value="<?php echo (int) $a['id_ambien']; ?>"><?php echo htmlspecialchars($a['nombre_ambiente']); ?></option>
               <?php endforeach; ?>
             </select>
           </div>

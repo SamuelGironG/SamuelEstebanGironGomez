@@ -101,6 +101,7 @@ function mostrarTabla() {
   $('cOk').textContent = validas;
   $('cErr').textContent = conErrores;
 
+  // Marca el botón del filtro activo (Todas, Válidas o Con errores).
   var botones = document.querySelectorAll('.seg-btn');
   for (var b = 0; b < botones.length; b++) {
     botones[b].classList.toggle('active', botones[b].dataset.filter === filtro);
@@ -110,10 +111,12 @@ function mostrarTabla() {
   for (var n = 0; n < filas.length; n++) {
     var fila = filas[n];
     var tieneError = fila.error !== '';
+    // Según el filtro elegido se saltan las filas que no corresponden.
     if ((filtro === 'ok' && tieneError) || (filtro === 'err' && !tieneError)) {
       continue;
     }
 
+    // Etiqueta de validación: verde si la fila es válida, roja con el motivo si no.
     var etiqueta = '<span class="vbadge vok">&#10003; Válido</span>';
     if (tieneError) {
       etiqueta = '<span class="vbadge vbad">! ' + escapar(fila.error) + '</span>';
@@ -134,6 +137,7 @@ function mostrarTabla() {
   }
   $('rows').innerHTML = html;
 
+  // Resumen del pie y texto del botón: cuántos equipos se crearán.
   var resumen = '<strong>' + validas + ' equipos</strong> listos para registrar';
   if (conErrores > 0) {
     resumen += ' · ' + conErrores + ' filas se omitirán';

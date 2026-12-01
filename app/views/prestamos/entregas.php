@@ -1,9 +1,10 @@
 <?php
+// Datos que entrega el controlador (si faltan, quedan vacíos).
+$usuario = isset($usuario) ? $usuario : (isset($_SESSION['usuario']) ? $_SESSION['usuario'] : []);
 // Variable que entrega PrestamoController::entregas(): $pendientes (solicitudes con la entrega por confirmar)
 $pendientes = isset($pendientes) ? $pendientes : [];
 $title = 'Entregas pendientes | Sistema de Préstamo de Equipos';
 $active = 'entregas';
-require_once __DIR__ . '/../layouts/ayudas.php';
 
 require __DIR__ . '/../layouts/header.php';
 ?>
@@ -15,8 +16,9 @@ require __DIR__ . '/../layouts/header.php';
       </div>
     </section>
 
+    <?php // Aviso de una sola vez: lo guarda el controlador en la sesión; aquí se muestra y se borra. ?>
     <?php if (!empty($_SESSION['flash'])): $flash = $_SESSION['flash']; unset($_SESSION['flash']); ?>
-      <div class="flash flash-<?php echo e($flash['tipo']); ?>" role="status"><?php echo e($flash['texto']); ?></div>
+      <div class="flash flash-<?php echo htmlspecialchars($flash['tipo']); ?>" role="status"><?php echo htmlspecialchars($flash['texto']); ?></div>
     <?php endif; ?>
 
     <section class="panel">
@@ -41,7 +43,7 @@ require __DIR__ . '/../layouts/header.php';
             <?php else: ?>
               <?php foreach ($pendientes as $p): ?>
                 <?php
-                  $codigoP = codigoPrestamo($p['id_prestamo']);
+                  $codigoP = 'P-' . str_pad($p['id_prestamo'], 4, '0', STR_PAD_LEFT);
                   $equipo = trim($p['nombre_tipo'] . ' ' . $p['nombre_marca'] . ' ' . $p['nombre_modelo']);
                   $solicitante = trim($p['nombre'] . ' ' . $p['apellido']);
 
@@ -54,27 +56,27 @@ require __DIR__ . '/../layouts/header.php';
                   }
                 ?>
                 <tr>
-                  <td class="name"><a class="enlace-fila" href="index.php?action=detalle_prestamo&amp;id=<?php echo (int) $p['id_prestamo']; ?>"><?php echo e($codigoP); ?></a></td>
+                  <td class="name"><a class="enlace-fila" href="index.php?action=detalle_prestamo&amp;id=<?php echo (int) $p['id_prestamo']; ?>"><?php echo htmlspecialchars($codigoP); ?></a></td>
                   <td>
-                    <strong class="solicitante"><?php echo e($equipo != '' ? $equipo : 'Equipo'); ?></strong>
-                    <span class="nota"><?php echo e($p['codigo']); ?></span>
+                    <strong class="solicitante"><?php echo htmlspecialchars($equipo != '' ? $equipo : 'Equipo'); ?></strong>
+                    <span class="nota"><?php echo htmlspecialchars($p['codigo']); ?></span>
                   </td>
                   <td>
-                    <strong class="solicitante"><?php echo e($solicitante); ?></strong>
-                    <span class="nota"><?php echo e($p['id_usuario_aprendiz']); ?></span>
+                    <strong class="solicitante"><?php echo htmlspecialchars($solicitante); ?></strong>
+                    <span class="nota"><?php echo htmlspecialchars($p['id_usuario_aprendiz']); ?></span>
                   </td>
-                  <td><?php echo e(fecha($p['fecha_prestamo_solicitud'])); ?></td>
-                  <td><?php echo e(fecha($p['fecha_devolucion_programada'])); ?></td>
+                  <td><?php echo htmlspecialchars(date('d/m/Y', strtotime($p['fecha_prestamo_solicitud']))); ?></td>
+                  <td><?php echo htmlspecialchars(date('d/m/Y', strtotime($p['fecha_devolucion_programada']))); ?></td>
                   <td>Posición <?php echo (int) $p['posicion_turno']; ?></td>
                   <td class="col-acciones">
                     <?php if ($motivo == ''): ?>
                       <form method="post" action="index.php?action=confirmar_entrega"
-                            data-confirm="<?php echo e('¿Confirmar que se entregó ' . $p['codigo'] . ' a ' . $solicitante . '?'); ?>">
+                            data-confirm="<?php echo htmlspecialchars('¿Confirmar que se entregó ' . $p['codigo'] . ' a ' . $solicitante . '?'); ?>">
                         <input type="hidden" name="id" value="<?php echo (int) $p['id_prestamo']; ?>">
                         <button type="submit" class="btn-add btn-fila">Confirmar entrega</button>
                       </form>
                     <?php else: ?>
-                      <span class="nota"><?php echo e($motivo); ?></span>
+                      <span class="nota"><?php echo htmlspecialchars($motivo); ?></span>
                     <?php endif; ?>
                   </td>
                 </tr>

@@ -96,6 +96,7 @@ filtrar();
 
 // ---------- Menú de tres puntos ----------
 
+// Cierra el menú de tres puntos que esté abierto.
 function cerrarMenu() {
   if (menuAbierto === null) {
     return;
@@ -142,5 +143,6 @@ document.onkeydown = function (evento) {
     cerrarMenu();
   }
 };
+// El menú es de posición fija, así que se cierra al cambiar el tamaño de la ventana o al hacer scroll.
 window.onresize = cerrarMenu;
 window.addEventListener('scroll', cerrarMenu, true);

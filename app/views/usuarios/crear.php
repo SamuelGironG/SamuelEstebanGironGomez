@@ -9,12 +9,21 @@ $documentosExistentes = $documentosExistentes ?? [];
 $correosExistentes = $correosExistentes ?? [];
 $title = 'Crear usuarios desde un archivo | Sistema de Préstamo de Equipos';
 $active = 'usuarios';
-require_once __DIR__ . '/../layouts/ayudas.php';
 
 require __DIR__ . '/../layouts/header.php';
 
 // Datos para el JS. Los números van como texto y los correos en minúsculas,
 // porque el JS los compara como texto.
+$nombresEstados = [];
+$estadosPorId = [];
+foreach ($estados as $estado) {
+    $nombresEstados[] = $estado['nombre_estado'];
+    $estadosPorId[$estado['id_estado']] = $estado['nombre_estado'];
+}
+$nombresRoles = [];
+foreach ($roles as $rol) {
+    $nombresRoles[] = $rol['nombre_rol'];
+}
 $nombresFichas = [];
 foreach ($fichas as $ficha) {
     $nombresFichas[$ficha['id_ficha']] = $ficha['id_ficha'] . ' · ' . $ficha['nom_forma'];
@@ -29,11 +38,11 @@ foreach ($correosExistentes as $correo) {
 }
 ?>
     <div class="bulk" id="bulk"
-         data-estados="<?php echo atributo((object) mapa($estados, 'id_estado', 'nombre_estado')); ?>"
-         data-roles="<?php echo atributo(columna($roles, 'nombre_rol')); ?>"
-         data-fichas="<?php echo atributo((object) $nombresFichas); ?>"
-         data-documentos="<?php echo atributo($documentos); ?>"
-         data-correos="<?php echo atributo($correos); ?>">
+         data-estados="<?php echo htmlspecialchars(json_encode((object) $estadosPorId)); ?>"
+         data-roles="<?php echo htmlspecialchars(json_encode($nombresRoles)); ?>"
+         data-fichas="<?php echo htmlspecialchars(json_encode((object) $nombresFichas)); ?>"
+         data-documentos="<?php echo htmlspecialchars(json_encode($documentos)); ?>"
+         data-correos="<?php echo htmlspecialchars(json_encode($correos)); ?>">
       <a class="btn-outline btn-back" href="index.php?action=usuarios">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
         Volver a usuarios
@@ -42,8 +51,9 @@ foreach ($correosExistentes as $correo) {
       <h1 class="bulk-title">Crear usuarios desde un archivo</h1>
       <p class="bulk-sub">Sube un archivo CSV o TXT, revisa los datos y crea todos los usuarios de una vez.</p>
 
+      <?php // Aviso de una sola vez: lo guarda el controlador en la sesión; aquí se muestra y se borra. ?>
       <?php if (!empty($_SESSION['flash'])): $flash = $_SESSION['flash']; unset($_SESSION['flash']); ?>
-        <div class="flash flash-<?php echo e($flash['tipo']); ?>" role="status"><?php echo e($flash['texto']); ?></div>
+        <div class="flash flash-<?php echo htmlspecialchars($flash['tipo']); ?>" role="status"><?php echo htmlspecialchars($flash['texto']); ?></div>
       <?php endif; ?>
 
       <ol class="steps" aria-label="Progreso">
@@ -102,13 +112,13 @@ foreach ($correosExistentes as $correo) {
             </div>
           </div>
           <pre class="code">documento,nombre,apellido,correo,telefono,contrasena,estado,ficha,rol
-1001234501,Laura,Gómez Ruiz,laura.gomez@correo.edu,3101234501,Clave123,Activo,,Aprendiz</pre>
+1001234501,Laura,Gómez Ruiz,laura.gomez@correo.edu,3101234501,Clave123*,Activo,,Aprendiz</pre>
           <ul class="checks">
             <li>La primera fila lleva los encabezados; el separador puede ser coma, punto y coma o tabulación.</li>
             <li>El documento identifica al usuario y no puede repetirse ni ya existir; el correo tampoco.</li>
-            <li>estado se escribe con su nombre<?php if ($estados): ?> (<?php echo e(implode(', ', columna($estados, 'nombre_estado'))); ?>)<?php endif; ?> y rol también<?php if ($roles): ?> (<?php echo e(implode(', ', columna($roles, 'nombre_rol'))); ?>)<?php endif; ?>.</li>
+            <li>estado se escribe con su nombre<?php if ($estados): ?> (<?php echo htmlspecialchars(implode(', ', $nombresEstados)); ?>)<?php endif; ?> y rol también<?php if ($roles): ?> (<?php echo htmlspecialchars(implode(', ', $nombresRoles)); ?>)<?php endif; ?>.</li>
             <li>ficha es opcional; si la llenas, escribe el número de una ficha que exista en el sistema. También puedes elegirla en la revisión, fila por fila.</li>
-            <li>La contraseña lleva de 6 a 72 caracteres y no se muestra en la revisión; se guarda cifrada.</li>
+            <li>La contraseña lleva mínimo 8 caracteres, con mayúscula, minúscula, número y carácter especial. No se muestra en la revisión y se guarda cifrada.</li>
           </ul>
         </section>
       </div>
@@ -152,5 +162,5 @@ foreach ($correosExistentes as $correo) {
     </div>
 
 <script src="js/archivo.js?v=2"></script>
-<script src="js/usuarios-crear.js?v=5"></script>
+<script src="js/usuarios-crear.js?v=7"></script>
 <?php require __DIR__ . '/../layouts/footer.php'; ?>

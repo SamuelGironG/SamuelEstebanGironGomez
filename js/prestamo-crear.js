@@ -17,5 +17,6 @@ function mostrarEquipo() {
   document.getElementById('resumenEquipo').textContent = opcion.value;
 }
 
+// Al elegir otro equipo se actualiza la tarjeta y el resumen; al cargar se pinta el estado inicial.
 listaEquipos.onchange = mostrarEquipo;
 mostrarEquipo();

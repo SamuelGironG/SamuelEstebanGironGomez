@@ -58,6 +58,7 @@ function leerLinea(linea, separador) {
   var entreComillas = false;
   for (var i = 0; i < linea.length; i++) {
     var letra = linea[i];
+    // Dentro de comillas se respeta todo, incluido el separador; dos comillas seguidas son una sola comilla.
     if (entreComillas) {
       if (letra === '"' && linea[i + 1] === '"') {
         actual += '"';
@@ -163,6 +164,7 @@ function reiniciarArchivo(mensaje) {
 function activarSubida(alLeer, alQuitar) {
   var zona = $('dropzone');
 
+  // Valida la extensión, lee el archivo como texto y se lo entrega a alLeer.
   function leerArchivo(archivo) {
     if (!archivo) {
       return;
@@ -178,6 +180,7 @@ function activarSubida(alLeer, alQuitar) {
     lector.readAsText(archivo, 'UTF-8');
   }
 
+  // El botón "Seleccionar archivo" abre el selector del navegador; "Quitar" limpia la pantalla.
   $('btnPick').onclick = function () {
     $('fileInput').click();
   };
@@ -188,6 +191,7 @@ function activarSubida(alLeer, alQuitar) {
     alQuitar('');
   };
 
+  // Arrastrar y soltar: la zona se resalta mientras pasa un archivo y se lee al soltarlo.
   zona.ondragover = function (evento) {
     evento.preventDefault();
     zona.classList.add('over');

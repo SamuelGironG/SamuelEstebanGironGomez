@@ -6,7 +6,6 @@ $roles = $roles ?? [];
 $totales = $totales ?? ['total' => 0, 'aprendiz' => 0, 'tecnico' => 0, 'administrador' => 0];
 $title = 'Usuarios | Sistema de Préstamo de Equipos';
 $active = 'usuarios';
-require_once __DIR__ . '/../layouts/ayudas.php';
 
 require __DIR__ . '/../layouts/header.php';
 ?>
@@ -21,8 +20,9 @@ require __DIR__ . '/../layouts/header.php';
       </div>
     </section>
 
+    <?php // Aviso de una sola vez: lo guarda el controlador en la sesión; aquí se muestra y se borra. ?>
     <?php if (!empty($_SESSION['flash'])): $flash = $_SESSION['flash']; unset($_SESSION['flash']); ?>
-      <div class="flash flash-<?php echo e($flash['tipo']); ?>" role="status"><?php echo e($flash['texto']); ?></div>
+      <div class="flash flash-<?php echo htmlspecialchars($flash['tipo']); ?>" role="status"><?php echo htmlspecialchars($flash['texto']); ?></div>
     <?php endif; ?>
 
     <section class="stats" aria-label="Resumen">
@@ -55,8 +55,9 @@ require __DIR__ . '/../layouts/header.php';
         </div>
         <div class="chips" role="group" aria-label="Filtros">
           <button type="button" class="chip active" data-tipo="">Todos</button>
+          <?php // Un botón de filtro por cada rol (listado.js filtra la tabla). ?>
           <?php foreach ($roles as $r): ?>
-            <button type="button" class="chip" data-tipo="<?php echo e(mb_strtolower($r['nombre_rol'])); ?>"><?php echo e($r['nombre_rol']); ?></button>
+            <button type="button" class="chip" data-tipo="<?php echo htmlspecialchars(mb_strtolower($r['nombre_rol'])); ?>"><?php echo htmlspecialchars($r['nombre_rol']); ?></button>
           <?php endforeach; ?>
         </div>
       </div>
@@ -77,6 +78,7 @@ require __DIR__ . '/../layouts/header.php';
             <tr id="sinResultados" hidden>
               <td colspan="6" class="empty">Ningún usuario coincide con el filtro.</td>
             </tr>
+            <?php // Sin usuarios se muestra un mensaje; con usuarios, una fila por usuario. ?>
             <?php if (empty($usuarios)): ?>
               <tr>
                 <td colspan="6" class="empty">No hay usuarios registrados.</td>
@@ -84,6 +86,7 @@ require __DIR__ . '/../layouts/header.php';
             <?php else: ?>
               <?php foreach ($usuarios as $u): ?>
                 <?php
+                  // Datos de cada fila: nombre completo, color de la etiqueta de estado y si la fila es el usuario con sesión.
                   $nombre = trim((string) ($u['nombre'] ?? '') . ' ' . (string) ($u['apellido'] ?? ''));
                   $estado = (string) ($u['nombre_estado'] ?? '');
                   $ek = mb_strtolower($estado);
@@ -94,25 +97,26 @@ require __DIR__ . '/../layouts/header.php';
                   $esYo = $documento === (string) ($usuario['documento'] ?? '');
                 ?>
                 <tr class="<?php echo $inactivo ? 'fila-inactiva' : ''; ?>"
-                    data-tipo="<?php echo e(mb_strtolower((string) ($u['nombre_rol'] ?? ''))); ?>"
-                    data-texto="<?php echo e(mb_strtolower($nombre . ' ' . $documento)); ?>">
-                  <td class="name"><?php echo e($nombre); ?></td>
-                  <td><?php echo e($documento); ?></td>
-                  <td><?php echo e($u['correo'] ?? ''); ?></td>
-                  <td><?php echo e($u['nombre_rol'] ?? '—'); ?></td>
-                  <td><span class="<?php echo e($cls); ?>"><?php echo e($estado); ?></span></td>
+                    data-tipo="<?php echo htmlspecialchars(mb_strtolower((string) ($u['nombre_rol'] ?? ''))); ?>"
+                    data-texto="<?php echo htmlspecialchars(mb_strtolower($nombre . ' ' . $documento)); ?>">
+                  <td class="name"><?php echo htmlspecialchars($nombre); ?></td>
+                  <td><?php echo htmlspecialchars($documento); ?></td>
+                  <td><?php echo htmlspecialchars($u['correo'] ?? ''); ?></td>
+                  <td><?php echo htmlspecialchars($u['nombre_rol'] ?? '—'); ?></td>
+                  <td><span class="<?php echo htmlspecialchars($cls); ?>"><?php echo htmlspecialchars($estado); ?></span></td>
                   <td class="col-acciones">
                     <button type="button" class="kebab" aria-haspopup="true" aria-expanded="false"
-                            aria-label="Acciones del usuario <?php echo e($nombre); ?>">
+                            aria-label="Acciones del usuario <?php echo htmlspecialchars($nombre); ?>">
                       <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
                         <circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle>
                       </svg>
                     </button>
                     <div class="row-menu" role="menu" hidden>
-                      <a role="menuitem" href="index.php?action=editar_usuario&amp;documento=<?php echo e(rawurlencode($documento)); ?>">Editar</a>
+                      <a role="menuitem" href="index.php?action=editar_usuario&amp;documento=<?php echo htmlspecialchars(rawurlencode($documento)); ?>">Editar</a>
                       <form method="post" action="index.php?action=<?php echo $inactivo ? 'activar_usuario' : 'inactivar_usuario'; ?>"
-                            data-confirm="<?php echo e(($inactivo ? '¿Activar' : '¿Inactivar') . ' a ' . $nombre . '?'); ?>">
-                        <input type="hidden" name="documento" value="<?php echo e($documento); ?>">
+                            data-confirm="<?php echo htmlspecialchars(($inactivo ? '¿Activar' : '¿Inactivar') . ' a ' . $nombre . '?'); ?>">
+                        <input type="hidden" name="documento" value="<?php echo htmlspecialchars($documento); ?>">
+                        <?php // Menú de la fila: Activar si está inactivo; no se puede inactivar la propia cuenta. ?>
                         <?php if ($inactivo): ?>
                           <button type="submit" role="menuitem">Activar</button>
                         <?php elseif ($esYo): ?>

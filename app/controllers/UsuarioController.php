@@ -5,6 +5,7 @@ class UsuarioController
     private $usuarioModel;
     private $auth;
 
+    // Recibe el modelo de usuarios y el controlador de login (para exigir administrador).
     public function __construct($usuarioModel, $auth)
     {
         $this->usuarioModel = $usuarioModel;
@@ -45,6 +46,7 @@ class UsuarioController
     {
         $usuario = $this->auth->requerirAdmin();
 
+        // El documento llega por la URL (GET) o por el formulario (POST).
         $documento = 0;
         if (isset($_GET['documento'])) {
             $documento = (int) $_GET['documento'];
@@ -52,6 +54,7 @@ class UsuarioController
             $documento = (int) $_POST['documento'];
         }
 
+        // Si el usuario no existe, se vuelve al listado con un aviso.
         $editado = $this->usuarioModel->obtener($documento);
         if (!$editado) {
             $this->redirigir('usuarios', 'error', 'El usuario no existe.');
@@ -67,6 +70,7 @@ class UsuarioController
                 }
             }
 
+            // Al guardar: con error se vuelve al formulario con el motivo; si no, al listado.
             $error = $this->usuarioModel->actualizar($documento, $_POST);
             if ($error != '') {
                 $this->redirigir('editar_usuario&documento=' . $documento, 'error', $error);
@@ -92,6 +96,7 @@ class UsuarioController
         $this->cambiarEstado('Activo', 'activado');
     }
 
+    // Pasa el usuario a $estado (Activo o Inactivo) y avisa el resultado; $verbo es la palabra del aviso.
     private function cambiarEstado($estado, $verbo)
     {
         $usuario = $this->auth->requerirAdmin();

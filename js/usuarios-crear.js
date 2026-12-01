@@ -23,6 +23,13 @@ var COLUMNAS = ['documento', 'nombre', 'apellido', 'correo', 'telefono', 'contra
 var filas = [];
 var filtro = 'all'; // all, ok o err
 
+// Una contraseña segura tiene de 8 a 72 caracteres e incluye una mayúscula, una minúscula,
+// un número y un carácter especial (cualquiera que no sea letra, número ni espacio).
+function contrasenaSegura(clave) {
+  return clave.length >= 8 && clave.length <= 72 &&
+    /[A-Z]/.test(clave) && /[a-z]/.test(clave) && /[0-9]/.test(clave) && /[^A-Za-z0-9 ]/.test(clave);
+}
+
 // Devuelve el motivo del error de una fila, o '' si está bien.
 // 'vistos' guarda los documentos y correos ya leídos en el archivo.
 function validar(fila, vistos) {
@@ -50,7 +57,7 @@ function validar(fila, vistos) {
   if (fila.telefono !== '' && (!/^[0-9]{1,10}$/.test(fila.telefono) || Number(fila.telefono) > 4294967295)) {
     return 'Teléfono no válido';
   }
-  if (fila.contrasena.length < 6 || fila.contrasena.length > 72) return 'Contraseña de 6 a 72 caracteres';
+  if (!contrasenaSegura(fila.contrasena)) return 'Contraseña insegura: mínimo 8 con mayúscula, minúscula, número y especial';
   if (fila.id_estado === '') return 'Estado no existe';
   if (ROLES.indexOf(normalizar(fila.rol)) === -1) return 'Rol no existe';
   return '';
@@ -125,6 +132,7 @@ function mostrarTabla() {
   $('cOk').textContent = validas;
   $('cErr').textContent = conErrores;
 
+  // Marca el botón del filtro activo (Todas, Válidas o Con errores).
   var botones = document.querySelectorAll('.seg-btn');
   for (var b = 0; b < botones.length; b++) {
     botones[b].classList.toggle('active', botones[b].dataset.filter === filtro);
@@ -135,10 +143,12 @@ function mostrarTabla() {
     var fila = filas[n];
     var error = errorDe(fila);
     var tieneError = error !== '';
+    // Según el filtro elegido se saltan las filas que no corresponden.
     if ((filtro === 'ok' && tieneError) || (filtro === 'err' && !tieneError)) {
       continue;
     }
 
+    // Etiqueta de validación: verde si la fila es válida, roja con el motivo si no.
     var etiqueta = '<span class="vbadge vok">&#10003; Válido</span>';
     if (tieneError) {
       etiqueta = '<span class="vbadge vbad">! ' + escapar(error) + '</span>';
@@ -161,6 +171,7 @@ function mostrarTabla() {
   }
   $('rows').innerHTML = html;
 
+  // Resumen del pie y texto del botón: cuántos usuarios se crearán.
   var resumen = '<strong>' + validas + ' usuarios</strong> listos para crear';
   if (conErrores > 0) {
     resumen += ' · ' + conErrores + ' filas se omitirán';
@@ -200,7 +211,7 @@ $('rows').onchange = function (evento) {
 };
 
 // Plantillas de ejemplo (CSV con comas y TXT con tabulaciones).
-var EJEMPLO = ['1001234501', 'Laura', 'Gómez Ruiz', 'laura.gomez@correo.edu', '3101234501', 'Clave123', 'Activo', '', 'Aprendiz'];
+var EJEMPLO = ['1001234501', 'Laura', 'Gómez Ruiz', 'laura.gomez@correo.edu', '3101234501', 'Clave123*', 'Activo', '', 'Aprendiz'];
 $('btnTemplate').onclick = function () {
   descargar('plantilla_usuarios.csv', COLUMNAS.join(',') + '\n' + EJEMPLO.join(',') + '\n', 'text/csv');
 };

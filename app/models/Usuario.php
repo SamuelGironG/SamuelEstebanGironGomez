@@ -4,6 +4,7 @@ class Usuario
 {
     private $db;
 
+    // Recibe la conexión a la base de datos (PDO).
     public function __construct($db)
     {
         $this->db = $db;
@@ -66,6 +67,7 @@ class Usuario
         return $totales;
     }
 
+    // Roles, para los botones de filtro, los formularios y la validación del archivo.
     public function listarRoles()
     {
         return $this->db->query("SELECT id_rol, nombre_rol FROM rol ORDER BY id_rol")->fetchAll(PDO::FETCH_ASSOC);
@@ -77,16 +79,19 @@ class Usuario
         return $this->db->query("SELECT id_estado, nombre_estado FROM estado WHERE tipo_estado = 'USUARIO' ORDER BY id_estado")->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Fichas (número y nombre de la formación), para los desplegables y la validación.
     public function listarFichas()
     {
         return $this->db->query("SELECT id_ficha, nom_forma FROM ficha ORDER BY id_ficha")->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Documentos ya registrados, para detectar repetidos en el archivo.
     public function documentosExistentes()
     {
         return $this->db->query("SELECT documento FROM usuario")->fetchAll(PDO::FETCH_COLUMN);
     }
 
+    // Correos ya registrados, para detectar repetidos en el archivo.
     public function correosExistentes()
     {
         return $this->db->query("SELECT correo FROM usuario")->fetchAll(PDO::FETCH_COLUMN);
@@ -155,6 +160,7 @@ class Usuario
             return $d;
         }
 
+        // Se leen los datos de la fila como texto limpio (un arreglo u objeto cuenta como vacío).
         $d['documento_texto'] = $this->texto($fila, 'documento');
         // Nombre y apellido: primera letra en mayúscula y el resto en minúsculas. El correo va todo en minúsculas.
         $d['nombre'] = $this->capitalizar($this->texto($fila, 'nombre'));
@@ -178,13 +184,14 @@ class Usuario
             $d['error'] = 'Correo no válido';
         } elseif ($telefono != '' && (!ctype_digit($telefono) || strlen($telefono) > 10 || (int) $telefono > 4294967295)) {
             $d['error'] = 'Teléfono no válido';
-        } elseif (strlen($d['contrasena']) < 6 || strlen($d['contrasena']) > 72) {
-            $d['error'] = 'La contraseña debe tener entre 6 y 72 caracteres';
+        } elseif (!$this->contrasenaSegura($d['contrasena'])) {
+            $d['error'] = 'Contraseña insegura: mínimo 8 caracteres con mayúscula, minúscula, número y carácter especial';
         }
         if ($d['error'] != '') {
             return $d;
         }
 
+        // El formato está bien: se convierten los números y luego se revisa contra la base de datos.
         $d['documento'] = (int) $d['documento_texto'];
         if ($telefono != '') {
             $d['telefono'] = (int) $telefono;
@@ -218,6 +225,7 @@ class Usuario
     // Devuelve '' si salió bien, o el motivo del error.
     public function actualizar($documento, $datos)
     {
+        // Datos que llegan del formulario de edición.
         $nombre = $this->texto($datos, 'nombre');
         $apellido = $this->texto($datos, 'apellido');
         $correo = $this->texto($datos, 'correo');
@@ -230,6 +238,7 @@ class Usuario
             $idFicha = $this->entero($this->texto($datos, 'id_ficha'));
         }
 
+        // Validaciones: el usuario debe existir y cada dato tener formato válido; se devuelve el primer error que aparezca.
         if (!$this->obtener($documento)) {
             return 'El usuario no existe.';
         }
@@ -245,8 +254,8 @@ class Usuario
         if ($telefono != '' && (!ctype_digit($telefono) || strlen($telefono) > 10 || (int) $telefono > 4294967295)) {
             return 'El teléfono no es válido.';
         }
-        if ($clave != '' && (strlen($clave) < 6 || strlen($clave) > 72)) {
-            return 'La contraseña debe tener entre 6 y 72 caracteres.';
+        if ($clave != '' && !$this->contrasenaSegura($clave)) {
+            return 'La contraseña debe tener mínimo 8 caracteres, con mayúscula, minúscula, número y carácter especial.';
         }
         if (!$this->existe("SELECT COUNT(*) FROM estado WHERE id_estado = ? AND tipo_estado = 'USUARIO'", $idEstado)) {
             return 'Selecciona un estado válido.';
@@ -265,11 +274,13 @@ class Usuario
             return 'Ese correo ya lo usa otro usuario.';
         }
 
+        // El teléfono vacío se guarda como NULL.
         $telefonoNumero = null;
         if ($telefono != '') {
             $telefonoNumero = (int) $telefono;
         }
 
+        // Solo se cambia la contraseña (cifrada) si se escribió una nueva.
         if ($clave != '') {
             $stmt = $this->db->prepare(
                 "UPDATE usuario SET nombre = ?, apellido = ?, correo = ?, telefono = ?, id_estado = ?, id_ficha = ?, id_rol = ?, contrasena = ?
@@ -294,6 +305,7 @@ class Usuario
             return 'El usuario no existe.';
         }
 
+        // Busca el id del estado por su nombre.
         $idEstado = $this->buscarId("SELECT id_estado FROM estado WHERE nombre_estado = ? AND tipo_estado = 'USUARIO'", $nombreEstado);
         if ($idEstado == 0) {
             return 'No existe el estado ' . $nombreEstado . '.';
@@ -305,6 +317,19 @@ class Usuario
     }
 
     // ---------- Ayudas ----------
+
+    // Una contraseña segura tiene de 8 a 72 caracteres (72 es el máximo que cifra bcrypt) e incluye
+    // una mayúscula, una minúscula, un número y un carácter especial (cualquiera que no sea letra, número ni espacio).
+    private function contrasenaSegura($clave)
+    {
+        if (strlen($clave) < 8 || strlen($clave) > 72) {
+            return false;
+        }
+        return preg_match('/[A-Z]/', $clave)
+            && preg_match('/[a-z]/', $clave)
+            && preg_match('/[0-9]/', $clave)
+            && preg_match('/[^A-Za-z0-9 ]/', $clave);
+    }
 
     // Primera letra en mayúscula y las demás en minúsculas. Ejemplo: "lAURA gÓMEZ" => "Laura gómez"
     private function capitalizar($texto)

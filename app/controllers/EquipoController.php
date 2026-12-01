@@ -5,6 +5,7 @@ class EquipoController
     private $equipoModel;
     private $auth;
 
+    // Recibe el modelo de equipos y el controlador de login (para exigir administrador).
     public function __construct($equipoModel, $auth)
     {
         $this->equipoModel = $equipoModel;
@@ -46,6 +47,7 @@ class EquipoController
     {
         $usuario = $this->auth->requerirAdmin();
 
+        // El serial llega por la URL (GET) o por el formulario (POST).
         $serial = '';
         if (isset($_GET['serial'])) {
             $serial = trim($_GET['serial']);
@@ -53,12 +55,14 @@ class EquipoController
             $serial = trim($_POST['serial']);
         }
 
+        // Si el equipo no existe, se vuelve al listado con un aviso.
         $equipo = $this->equipoModel->obtener($serial);
         if (!$equipo) {
             $this->redirigir('equipos', 'error', 'El equipo no existe.');
         }
 
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            // Al guardar: con error se vuelve al formulario con el motivo; si no, al listado.
             $error = $this->equipoModel->actualizar($serial, $_POST);
             if ($error != '') {
                 $this->redirigir('editar_equipo&serial=' . urlencode($serial), 'error', $error);
@@ -85,6 +89,7 @@ class EquipoController
         $this->cambiarEstado('Disponible', 'activado');
     }
 
+    // Pasa el equipo a $estado (Inactivo o Disponible) y avisa el resultado; $verbo es la palabra del aviso.
     private function cambiarEstado($estado, $verbo)
     {
         $this->auth->requerirAdmin();

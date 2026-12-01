@@ -7,6 +7,7 @@ class Ficha
 
     private $db;
 
+    // Recibe la conexión a la base de datos (PDO).
     public function __construct($db)
     {
         $this->db = $db;
@@ -18,6 +19,7 @@ class Ficha
         return $this->db->query("SELECT id_jornada, nombre_jornada FROM jornada ORDER BY id_jornada")->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Ambientes, para el desplegable del formulario.
     public function listarAmbientes()
     {
         return $this->db->query("SELECT id_ambien, nombre_ambiente FROM ambien ORDER BY nombre_ambiente")->fetchAll(PDO::FETCH_ASSOC);

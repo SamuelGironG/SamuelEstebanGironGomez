@@ -1,10 +1,11 @@
 <?php
+// Datos que entrega el controlador (si faltan, quedan vacíos).
+$tipos = isset($tipos) ? $tipos : [];
 $usuario = $usuario ?? ($_SESSION['usuario'] ?? []);
 $equipos = $equipos ?? [];
 $totales = $totales ?? ['total' => 0, 'disponible' => 0, 'prestado' => 0, 'mantenimiento' => 0];
 $title = 'Equipos electrónicos | Sistema de Préstamo de Equipos';
 $active = 'equipos';
-require_once __DIR__ . '/../layouts/ayudas.php';
 
 require __DIR__ . '/../layouts/header.php';
 ?>
@@ -16,8 +17,9 @@ require __DIR__ . '/../layouts/header.php';
       <div class="head-actions"><a class="btn-add" href="index.php?action=crear_equipo">+ Agregar equipo</a></div>
     </section>
 
+    <?php // Aviso de una sola vez: lo guarda el controlador en la sesión; aquí se muestra y se borra. ?>
     <?php if (!empty($_SESSION['flash'])): $flash = $_SESSION['flash']; unset($_SESSION['flash']); ?>
-      <div class="flash flash-<?php echo e($flash['tipo']); ?>" role="status"><?php echo e($flash['texto']); ?></div>
+      <div class="flash flash-<?php echo htmlspecialchars($flash['tipo']); ?>" role="status"><?php echo htmlspecialchars($flash['texto']); ?></div>
     <?php endif; ?>
 
     <section class="stats" aria-label="Resumen">
@@ -50,8 +52,9 @@ require __DIR__ . '/../layouts/header.php';
         </div>
         <div class="chips" role="group" aria-label="Filtros">
           <button type="button" class="chip active" data-tipo="">Todos</button>
+          <?php // Un botón de filtro por cada tipo de equipo (listado.js filtra la tabla). ?>
           <?php foreach (($tipos ?? []) as $t): ?>
-            <button type="button" class="chip" data-tipo="<?php echo e(mb_strtolower($t['nombre_tipo'])); ?>"><?php echo e($t['nombre_tipo']); ?></button>
+            <button type="button" class="chip" data-tipo="<?php echo htmlspecialchars(mb_strtolower($t['nombre_tipo'])); ?>"><?php echo htmlspecialchars($t['nombre_tipo']); ?></button>
           <?php endforeach; ?>
         </div>
       </div>
@@ -72,6 +75,7 @@ require __DIR__ . '/../layouts/header.php';
             <tr id="sinResultados" hidden>
               <td colspan="6" class="empty">Ningún equipo coincide con el filtro.</td>
             </tr>
+            <?php // Sin equipos se muestra un mensaje; con equipos, una fila por equipo. ?>
             <?php if (empty($equipos)): ?>
               <tr>
                 <td colspan="6" class="empty">No hay equipos registrados.</td>
@@ -79,6 +83,7 @@ require __DIR__ . '/../layouts/header.php';
             <?php else: ?>
               <?php foreach ($equipos as $eq): ?>
                 <?php
+                  // Datos de cada fila: nombre completo, color de la etiqueta de estado y banderas para el menú de acciones.
                   $nombre = trim((string) (($eq['nombre_tipo'] ?? '') . ' ' . ($eq['nombre_marca'] ?? '') . ' ' . ($eq['nombre_modelo'] ?? '')));
                   $estado = (string) ($eq['nombre_estado'] ?? '');
                   $ek = strtolower($estado);
@@ -90,25 +95,26 @@ require __DIR__ . '/../layouts/header.php';
                   $prestado = $ek === 'prestado';
                   $serial = (string) ($eq['serial'] ?? '');
                 ?>
-                <tr class="<?php echo $inactivo ? "fila-inactiva" : ""; ?>" data-tipo="<?php echo e(mb_strtolower((string) ($eq["nombre_tipo"] ?? ""))); ?>"
-                    data-texto="<?php echo e(mb_strtolower($nombre . ' ' . ($eq['serial'] ?? ''))); ?>">
-                  <td class="name"><?php echo e($nombre !== '' ? $nombre : 'Equipo'); ?></td>
-                  <td><?php echo e($eq['serial'] ?? ''); ?></td>
-                  <td><?php echo e($eq['nombre_tipo'] ?? ''); ?></td>
-                  <td><?php echo e($eq['nombre_ambiente'] ?? '—'); ?></td>
-                  <td><span class="<?php echo e($cls); ?>"><?php echo e($estado); ?></span></td>
+                <tr class="<?php echo $inactivo ? "fila-inactiva" : ""; ?>" data-tipo="<?php echo htmlspecialchars(mb_strtolower((string) ($eq["nombre_tipo"] ?? ""))); ?>"
+                    data-texto="<?php echo htmlspecialchars(mb_strtolower($nombre . ' ' . ($eq['serial'] ?? ''))); ?>">
+                  <td class="name"><?php echo htmlspecialchars($nombre !== '' ? $nombre : 'Equipo'); ?></td>
+                  <td><?php echo htmlspecialchars($eq['serial'] ?? ''); ?></td>
+                  <td><?php echo htmlspecialchars($eq['nombre_tipo'] ?? ''); ?></td>
+                  <td><?php echo htmlspecialchars($eq['nombre_ambiente'] ?? '—'); ?></td>
+                  <td><span class="<?php echo htmlspecialchars($cls); ?>"><?php echo htmlspecialchars($estado); ?></span></td>
                   <td class="col-acciones">
                     <button type="button" class="kebab" aria-haspopup="true" aria-expanded="false"
-                            aria-label="Acciones del equipo <?php echo e($serial); ?>">
+                            aria-label="Acciones del equipo <?php echo htmlspecialchars($serial); ?>">
                       <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
                         <circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle>
                       </svg>
                     </button>
                     <div class="row-menu" role="menu" hidden>
-                      <a role="menuitem" href="index.php?action=editar_equipo&amp;serial=<?php echo e(rawurlencode($serial)); ?>">Editar</a>
+                      <a role="menuitem" href="index.php?action=editar_equipo&amp;serial=<?php echo htmlspecialchars(rawurlencode($serial)); ?>">Editar</a>
                       <form method="post" action="index.php?action=<?php echo $inactivo ? 'activar_equipo' : 'inactivar_equipo'; ?>"
-                            data-confirm="<?php echo e(($inactivo ? '¿Activar' : '¿Inactivar') . ' el equipo ' . $serial . '?'); ?>">
-                        <input type="hidden" name="serial" value="<?php echo e($serial); ?>">
+                            data-confirm="<?php echo htmlspecialchars(($inactivo ? '¿Activar' : '¿Inactivar') . ' el equipo ' . $serial . '?'); ?>">
+                        <input type="hidden" name="serial" value="<?php echo htmlspecialchars($serial); ?>">
+                        <?php // Menú de la fila: Activar si está inactivo; Inactivar queda deshabilitado si está prestado. ?>
                         <?php if ($inactivo): ?>
                           <button type="submit" role="menuitem">Activar</button>
                         <?php elseif ($prestado): ?>

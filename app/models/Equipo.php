@@ -4,6 +4,7 @@ class Equipo
 {
     private $db;
 
+    // Recibe la conexión a la base de datos (PDO).
     public function __construct($db)
     {
         $this->db = $db;
@@ -52,16 +53,19 @@ class Equipo
         return $this->db->query("SELECT serial FROM equipo_electronico")->fetchAll(PDO::FETCH_COLUMN);
     }
 
+    // Tipos de equipo, para los botones de filtro, los formularios y la validación del archivo.
     public function listarTipos()
     {
         return $this->db->query("SELECT id_tipo, nombre_tipo FROM tipo_equipo ORDER BY nombre_tipo")->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Marcas, para los formularios y la validación del archivo.
     public function listarMarcas()
     {
         return $this->db->query("SELECT id_marca, nombre_marca FROM marca ORDER BY nombre_marca")->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Ambientes, para los formularios y la validación del archivo.
     public function listarAmbientes()
     {
         return $this->db->query("SELECT id_ambien, nombre_ambiente FROM ambien ORDER BY nombre_ambiente")->fetchAll(PDO::FETCH_ASSOC);
@@ -98,6 +102,7 @@ class Equipo
         $this->db->beginTransaction();
         try {
             foreach ($filas as $fila) {
+                // Cada fila se valida; las que tienen error se omiten y se informan con su motivo.
                 $d = $this->validarFila($fila);
 
                 if ($d['error'] != '') {
@@ -182,6 +187,7 @@ class Equipo
     // Devuelve '' si salió bien, o el motivo del error.
     public function actualizar($serial, $datos)
     {
+        // Datos que llegan del formulario de edición (el ambiente es opcional).
         $idTipo = $this->entero($this->texto($datos, 'id_tipo'));
         $idMarca = $this->entero($this->texto($datos, 'id_marca'));
         $idEstado = $this->entero($this->texto($datos, 'id_estado'));
@@ -190,6 +196,7 @@ class Equipo
             $idAmbien = $this->entero($this->texto($datos, 'id_ambien'));
         }
 
+        // Validaciones: el equipo debe existir y el tipo, la marca, el estado y el ambiente deben existir en la base de datos.
         if (!$this->obtener($serial)) {
             return 'El equipo no existe.';
         }
