@@ -11,21 +11,23 @@ $marcas = $marcas ?? [];
 $codigosExistentes = $codigosExistentes ?? [];
 $title = 'Crear equipos desde un archivo | Sistema de Préstamo de Equipos';
 $active = 'equipos';
+require_once __DIR__ . '/../layouts/ayudas.php';
 
 require __DIR__ . '/../layouts/header.php';
 ?>
     <?php
-      $attr = fn($v) => htmlspecialchars(json_encode($v, JSON_UNESCAPED_UNICODE), ENT_QUOTES, "UTF-8");
-      $mapEstados = array_column($estados, 'nombre_estado', 'id_estado');
-      $mapAmbientes = array_column($ambientes, 'nombre_ambiente', 'id_ambien');
-      $existentes = array_map('strtoupper', array_map('strval', $codigosExistentes));
+      // Los códigos existentes van en mayúsculas para compararlos sin distinguir mayúsculas.
+      $existentes = [];
+      foreach ($codigosExistentes as $codigo) {
+          $existentes[] = strtoupper($codigo);
+      }
     ?>
     <div class="bulk" id="bulk"
-         data-estados="<?php echo $attr((object) $mapEstados); ?>"
-         data-ambientes="<?php echo $attr((object) $mapAmbientes); ?>"
-         data-tipos="<?php echo $attr(array_column($tipos, 'nombre_tipo')); ?>"
-         data-marcas="<?php echo $attr(array_column($marcas, 'nombre_marca')); ?>"
-         data-existentes="<?php echo $attr(array_values($existentes)); ?>">
+         data-estados="<?php echo atributo((object) mapa($estados, 'id_estado', 'nombre_estado')); ?>"
+         data-ambientes="<?php echo atributo((object) mapa($ambientes, 'id_ambien', 'nombre_ambiente')); ?>"
+         data-tipos="<?php echo atributo(columna($tipos, 'nombre_tipo')); ?>"
+         data-marcas="<?php echo atributo(columna($marcas, 'nombre_marca')); ?>"
+         data-existentes="<?php echo atributo($existentes); ?>">
       <a class="btn-outline btn-back" href="index.php?action=equipos">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
         Volver a equipos
@@ -35,7 +37,7 @@ require __DIR__ . '/../layouts/header.php';
       <p class="bulk-sub">Sube un archivo CSV o TXT, revisa los datos y registra todos los equipos de una vez.</p>
 
       <?php if (!empty($_SESSION['flash'])): $flash = $_SESSION['flash']; unset($_SESSION['flash']); ?>
-        <div class="flash flash-<?php echo htmlspecialchars($flash['tipo'], ENT_QUOTES, 'UTF-8'); ?>" role="status"><?php echo htmlspecialchars($flash['texto'], ENT_QUOTES, 'UTF-8'); ?></div>
+        <div class="flash flash-<?php echo e($flash['tipo']); ?>" role="status"><?php echo e($flash['texto']); ?></div>
       <?php endif; ?>
 
       <ol class="steps" aria-label="Progreso">
@@ -99,17 +101,17 @@ EQ-0011,Computador,Lenovo,Ambiente 4010,Disponible</pre>
             <li>La primera fila lleva los encabezados; el separador puede ser coma, punto y coma o tabulación.</li>
             <li>El código identifica al equipo y no puede repetirse ni ya existir en el inventario.</li>
             <li>tipo debe ser uno de<?php if ($tipos): ?>: <?php
-              echo htmlspecialchars(implode(', ', array_column($tipos, 'nombre_tipo')), ENT_QUOTES, 'UTF-8');
+              echo e(implode(', ', columna($tipos, 'nombre_tipo')));
             ?><?php endif; ?>.</li>
             <li>marca debe ser una de<?php if ($marcas): ?>: <?php
-              echo htmlspecialchars(implode(', ', array_column($marcas, 'nombre_marca')), ENT_QUOTES, 'UTF-8');
+              echo e(implode(', ', columna($marcas, 'nombre_marca')));
             ?><?php endif; ?>.</li>
             <li>estado se escribe con su nombre y debe existir en el sistema<?php if ($estados): ?> (<?php
-              echo htmlspecialchars(implode(', ', array_column($estados, 'nombre_estado')), ENT_QUOTES, 'UTF-8');
+              echo e(implode(', ', columna($estados, 'nombre_estado')));
             ?>)<?php endif; ?>.</li>
             <li>ambiente se escribe con su nombre; puede ir vacío y, si lo llenas, debe existir en el sistema<?php if ($ambientes): ?> (<?php
-              echo htmlspecialchars(implode(', ', array_column($ambientes, 'nombre_ambiente')), ENT_QUOTES, 'UTF-8');
-            ?>)<?php endif; ?>. También puedes cambiarlo en la revisión, por fila o para todas.</li>
+              echo e(implode(', ', columna($ambientes, 'nombre_ambiente')));
+            ?>)<?php endif; ?>. También puedes cambiarlo en la revisión, fila por fila.</li>
           </ul>
         </section>
       </div>
@@ -125,16 +127,6 @@ EQ-0011,Computador,Lenovo,Ambiente 4010,Disponible</pre>
             <button type="button" class="seg-btn" data-filter="ok">Válidas <span class="seg-count" id="cOk">0</span></button>
             <button type="button" class="seg-btn" data-filter="err">Con errores <span class="seg-count" id="cErr">0</span></button>
           </div>
-        </div>
-
-        <div class="bulk-amb">
-          <label for="ambAll">Asignar ambiente a todas las filas</label>
-          <select id="ambAll" class="amb-select">
-            <option value="">Seleccionar ambiente…</option>
-            <?php foreach ($ambientes as $a): ?>
-              <option value="<?php echo (int) $a['id_ambien']; ?>"><?php echo htmlspecialchars($a['nombre_ambiente'], ENT_QUOTES, 'UTF-8'); ?></option>
-            <?php endforeach; ?>
-          </select>
         </div>
 
         <div class="table-wrap">
@@ -162,5 +154,6 @@ EQ-0011,Computador,Lenovo,Ambiente 4010,Disponible</pre>
       </form>
     </div>
 
-<script src="js/equipos-crear.js?v=8"></script>
+<script src="js/archivo.js?v=2"></script>
+<script src="js/equipos-crear.js?v=11"></script>
 <?php require __DIR__ . '/../layouts/footer.php'; ?>

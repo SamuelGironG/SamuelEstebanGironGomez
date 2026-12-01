@@ -2,17 +2,19 @@
 
 class Equipo
 {
-    private PDO $db;
+    private $db;
 
-    public function __construct(PDO $db)
+    public function __construct($db)
     {
         $this->db = $db;
     }
 
-    public function listar(): array
+    // ---------- Consultas ----------
+
+    // Todos los equipos con el nombre de su tipo, marca, ambiente y estado.
+    public function listar()
     {
-        $sql = "SELECT e.serial, am.nombre_ambiente,
-                       ma.nombre_marca, mo.nombre_modelo,
+        $sql = "SELECT e.serial, am.nombre_ambiente, ma.nombre_marca, mo.nombre_modelo,
                        te.nombre_tipo, es.nombre_estado
                 FROM equipo_electronico e
                 LEFT JOIN ambien am ON e.id_ambien = am.id_ambien
@@ -21,99 +23,96 @@ class Equipo
                 LEFT JOIN tipo_equipo te ON e.id_tipo = te.id_tipo
                 LEFT JOIN estado es ON e.id_estado = es.id_estado
                 ORDER BY e.serial ASC";
-        $stmt = $this->db->query($sql);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function codigosExistentes(): array
+    // Totales para las tarjetas del listado.
+    public function contarPorEstado()
     {
-        return $this->db->query("SELECT serial FROM equipo_electronico")
-            ->fetchAll(PDO::FETCH_COLUMN);
+        $totales = ['total' => 0, 'disponible' => 0, 'prestado' => 0, 'mantenimiento' => 0];
+
+        $sql = "SELECT es.nombre_estado
+                FROM equipo_electronico e
+                LEFT JOIN estado es ON e.id_estado = es.id_estado";
+        $equipos = $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($equipos as $equipo) {
+            $totales['total']++;
+            $estado = strtolower(trim($equipo['nombre_estado']));
+            if (isset($totales[$estado])) {
+                $totales[$estado]++;
+            }
+        }
+        return $totales;
     }
 
-    public function listarTipos(): array
+    // Los códigos de los equipos son sus seriales.
+    public function codigosExistentes()
     {
-        return $this->db->query("SELECT id_tipo, nombre_tipo FROM tipo_equipo ORDER BY nombre_tipo")
-            ->fetchAll(PDO::FETCH_ASSOC);
+        return $this->db->query("SELECT serial FROM equipo_electronico")->fetchAll(PDO::FETCH_COLUMN);
     }
 
-    public function listarMarcas(): array
+    public function listarTipos()
     {
-        return $this->db->query("SELECT id_marca, nombre_marca FROM marca ORDER BY nombre_marca")
-            ->fetchAll(PDO::FETCH_ASSOC);
+        return $this->db->query("SELECT id_tipo, nombre_tipo FROM tipo_equipo ORDER BY nombre_tipo")->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Inserta las filas válidas del archivo en una sola transacción.
-     * Las filas que no pasan la validación se omiten y se devuelven con su motivo.
-     *
-     * @return array{creados:int, omitidos:array<int, array{codigo:string, motivo:string}>}
-     */
-    public function crearMasivo(array $filas): array
+    public function listarMarcas()
     {
-        $estadosValidos = array_map('intval', array_column($this->listarEstados(), 'id_estado'));
-        $ambientesValidos = array_map('intval', array_column($this->listarAmbientes(), 'id_ambien'));
-        $codigos = array_map([$this, 'clave'], $this->codigosExistentes());
+        return $this->db->query("SELECT id_marca, nombre_marca FROM marca ORDER BY nombre_marca")->fetchAll(PDO::FETCH_ASSOC);
+    }
 
+    public function listarAmbientes()
+    {
+        return $this->db->query("SELECT id_ambien, nombre_ambiente FROM ambien ORDER BY nombre_ambiente")->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Solo los estados de tipo EQUIPO.
+    public function listarEstados()
+    {
+        return $this->db->query("SELECT id_estado, nombre_estado FROM estado WHERE tipo_estado = 'EQUIPO' ORDER BY id_estado")->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Datos de un equipo o false si no existe.
+    public function obtener($serial)
+    {
+        $stmt = $this->db->prepare(
+            "SELECT e.serial, e.id_tipo, e.id_marca, e.id_ambien, e.id_estado, es.nombre_estado
+             FROM equipo_electronico e
+             LEFT JOIN estado es ON e.id_estado = es.id_estado
+             WHERE e.serial = ?"
+        );
+        $stmt->execute([$serial]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    // ---------- Carga masiva ----------
+
+    // Registra las filas del archivo. Las filas con errores se omiten y se devuelven con su motivo.
+    // Todo va en una transacción: si algo falla de forma inesperada, no se guarda nada.
+    public function crearMasivo($filas)
+    {
         $creados = 0;
         $omitidos = [];
-        // Catálogos: nombre (sin mayúsculas) => id. El archivo solo puede usar tipos y marcas ya registrados.
-        $tipos = array_column($this->listarTipos(), "id_tipo", "nombre_tipo");
-        $marcas = array_column($this->listarMarcas(), "id_marca", "nombre_marca");
-        $tipos = array_combine(array_map([$this, "clave"], array_keys($tipos)), $tipos);
-        $marcas = array_combine(array_map([$this, "clave"], array_keys($marcas)), $marcas);
-
-        $insert = $this->db->prepare(
-            "INSERT INTO equipo_electronico (serial, id_marca, id_tipo, id_estado, id_ambien)
-             VALUES (?, ?, ?, ?, ?)"
-        );
 
         $this->db->beginTransaction();
         try {
-            foreach ($filas as $f) {
-                // 1) Formato y largo de cada dato, según las columnas de la BD.
-                $d = $this->limpiarFila($f);
-                $motivo = $d['error'];
+            foreach ($filas as $fila) {
+                $d = $this->validarFila($fila);
 
-                // 2) Reglas que dependen de lo que ya existe en la BD (o en el mismo archivo).
-                if ($motivo === '') {
-                    if (in_array($this->clave($d['codigo']), $codigos, true)) {
-                        $motivo = 'Código ya existe';
-                    } elseif (!isset($tipos[$this->clave($d['tipo'])])) {
-                        $motivo = 'Tipo no existe';
-                    } elseif (!isset($marcas[$this->clave($d['marca'])])) {
-                        $motivo = 'Marca no existe';
-                    } elseif (!in_array($d['id_estado'], $estadosValidos, true)) {
-                        $motivo = 'Estado no existe';
-                    } elseif ($d['id_ambien'] !== null && !in_array($d['id_ambien'], $ambientesValidos, true)) {
-                        $motivo = 'Ambiente no existe';
-                    }
-                }
-
-                if ($motivo !== '') {
-                    $omitidos[] = ['codigo' => $d['codigo'], 'motivo' => $motivo];
+                if ($d['error'] != '') {
+                    $omitidos[] = ['codigo' => $d['codigo'], 'motivo' => $d['error']];
                     continue;
                 }
 
-                $idMarca = $marcas[$this->clave($d['marca'])];
-                $idTipo = $tipos[$this->clave($d['tipo'])];
-
-                try {
-                    $insert->execute([$d['codigo'], $idMarca, $idTipo, $d['id_estado'], $d['id_ambien']]);
-                } catch (PDOException $e) {
-                    // 23000 = violación de clave única (la BD compara sin tildes ni mayúsculas).
-                    if ($e->getCode() !== '23000') {
-                        throw $e;
-                    }
-                    $omitidos[] = ['codigo' => $d['codigo'], 'motivo' => 'Código ya existe'];
-                    continue;
-                }
-
-                $codigos[] = $this->clave($d['codigo']);
+                $stmt = $this->db->prepare(
+                    "INSERT INTO equipo_electronico (serial, id_marca, id_tipo, id_estado, id_ambien) VALUES (?, ?, ?, ?, ?)"
+                );
+                $stmt->execute([$d['codigo'], $d['id_marca'], $d['id_tipo'], $d['id_estado'], $d['id_ambien']]);
                 $creados++;
             }
             $this->db->commit();
-        } catch (Throwable $e) {
+        } catch (Exception $e) {
             $this->db->rollBack();
             throw $e;
         }
@@ -121,114 +120,162 @@ class Equipo
         return ['creados' => $creados, 'omitidos' => $omitidos];
     }
 
-    /** Clave para comparar textos: sin espacios sobrantes y sin distinguir mayúsculas. */
-    private function clave(string $texto): string
+    // Revisa una fila del archivo contra la base de datos.
+    // Devuelve los datos listos para insertar; si algo está mal, 'error' trae el motivo.
+    private function validarFila($fila)
     {
-        return mb_strtolower(trim($texto), 'UTF-8');
-    }
+        $d = ['codigo' => '', 'id_tipo' => 0, 'id_marca' => 0, 'id_estado' => 0, 'id_ambien' => null, 'error' => ''];
 
-    /**
-     * Valida una fila contra el esquema de la BD y la devuelve limpia.
-     * El código del archivo se guarda en la columna serial. Límites: codigo (serial) VARCHAR(50);
-     * tipo y marca se limitan a 50. id_estado e id_ambien deben ser enteros positivos.
-     *
-     * @return array{codigo:string, tipo:string, marca:string,id_estado:int, id_ambien:?int, error:string}
-     */
-    private function limpiarFila($f): array
-    {
-        $d = ['codigo' => '', 'tipo' => '', 'marca' => '',
-              'id_estado' => 0, 'id_ambien' => null, 'error' => ''];
-
-        if (!is_array($f)) {
+        if (!is_array($fila)) {
             $d['error'] = 'Fila con formato inválido';
             return $d;
         }
 
-        // Cada campo debe ser texto o número simple (nunca arreglos u objetos).
-        foreach (['codigo', 'tipo', 'marca', 'id_estado', 'id_ambien'] as $campo) {
-            if (isset($f[$campo]) && !is_scalar($f[$campo])) {
-                $d['error'] = 'Fila con formato inválido';
-                return $d;
+        // El código se guarda con la primera letra en mayúscula y el resto en minúsculas.
+        $d['codigo'] = $this->capitalizar($this->texto($fila, 'codigo'));
+        $tipo = $this->texto($fila, 'tipo');
+        $marca = $this->texto($fila, 'marca');
+
+        // Datos obligatorios, de máximo 50 caracteres (el código se guarda en serial VARCHAR(50)).
+        if ($d['codigo'] == '' || $tipo == '' || $marca == '') {
+            $d['error'] = 'Faltan datos obligatorios';
+        } elseif (strlen($d['codigo']) > 50 || strlen($tipo) > 50 || strlen($marca) > 50) {
+            $d['error'] = 'Algún dato supera el largo permitido';
+        } elseif (preg_match('/[\x00-\x1F]/', $d['codigo'] . $tipo . $marca)) {
+            $d['error'] = 'Caracteres no válidos';
+        } elseif ($this->existe("SELECT COUNT(*) FROM equipo_electronico WHERE serial = ?", $d['codigo'])) {
+            $d['error'] = 'Código ya existe';
+        }
+
+        // El tipo y la marca deben existir (se buscan por nombre).
+        if ($d['error'] == '') {
+            $d['id_tipo'] = $this->buscarId("SELECT id_tipo FROM tipo_equipo WHERE nombre_tipo = ?", $tipo);
+            $d['id_marca'] = $this->buscarId("SELECT id_marca FROM marca WHERE nombre_marca = ?", $marca);
+            if ($d['id_tipo'] == 0) {
+                $d['error'] = 'Tipo no existe';
+            } elseif ($d['id_marca'] == 0) {
+                $d['error'] = 'Marca no existe';
             }
         }
 
-        $limites = ['codigo' => 50, 'tipo' => 50, 'marca' => 50];
-        foreach ($limites as $campo => $max) {
-            $d[$campo] = trim((string) ($f[$campo] ?? ''));
-            if ($d[$campo] === '') {
-                $d['error'] = 'Faltan datos obligatorios';
-                return $d;
-            }
-            // Sin caracteres de control y sin UTF-8 inválido (la BD es utf8mb4).
-            if (!mb_check_encoding($d[$campo], 'UTF-8') || preg_match('/[\x00-\x1F\x7F]/', $d[$campo])) {
-                $d['error'] = 'Caracteres no válidos';
-                return $d;
-            }
-            if (mb_strlen($d[$campo], 'UTF-8') > $max) {
-                $d['error'] = 'Algún dato supera el largo permitido';
-                return $d;
-            }
-        }
+        // El estado debe ser de tipo EQUIPO; el ambiente es opcional pero, si viene, debe existir.
+        if ($d['error'] == '') {
+            $d['id_estado'] = $this->entero($this->texto($fila, 'id_estado'));
+            $idAmbien = $this->texto($fila, 'id_ambien');
 
-        $estado = trim((string) ($f['id_estado'] ?? ''));
-        if ($estado === '' || !ctype_digit($estado) || strlen($estado) > 9) {
-            $d['error'] = 'Estado no existe';
-            return $d;
-        }
-        $d['id_estado'] = (int) $estado;
-
-        $ambien = trim((string) ($f['id_ambien'] ?? ''));
-        if ($ambien !== '') {
-            if (!ctype_digit($ambien) || strlen($ambien) > 9) {
-                $d['error'] = 'Ambiente no existe';
-                return $d;
+            if (!$this->existe("SELECT COUNT(*) FROM estado WHERE id_estado = ? AND tipo_estado = 'EQUIPO'", $d['id_estado'])) {
+                $d['error'] = 'Estado no existe';
+            } elseif ($idAmbien != '') {
+                $d['id_ambien'] = $this->entero($idAmbien);
+                if (!$this->existe("SELECT COUNT(*) FROM ambien WHERE id_ambien = ?", $d['id_ambien'])) {
+                    $d['error'] = 'Ambiente no existe';
+                }
             }
-            $d['id_ambien'] = (int) $ambien;
         }
 
         return $d;
     }
 
-    public function listarAmbientes(): array
+    // ---------- Edición ----------
+
+    // Cambia tipo, marca, ambiente y estado (el serial no se cambia).
+    // Devuelve '' si salió bien, o el motivo del error.
+    public function actualizar($serial, $datos)
     {
-        return $this->db->query("SELECT id_ambien, nombre_ambiente FROM ambien ORDER BY nombre_ambiente")
-            ->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    public function listarEstados(): array
-    {
-        return $this->db->query("SELECT id_estado, nombre_estado FROM estado WHERE tipo_estado = 'EQUIPO' ORDER BY id_estado")
-            ->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    public function contarPorEstado(): array
-    {
-        $totales = [
-            'total' => 0,
-            'disponible' => 0,
-            'prestado' => 0,
-            'mantenimiento' => 0,
-        ];
-
-        $sql = "SELECT es.nombre_estado
-                FROM equipo_electronico e
-                LEFT JOIN estado es ON e.id_estado = es.id_estado";
-        $stmt = $this->db->query($sql);
-        $equipos = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        foreach ($equipos as $equipo) {
-            $totales['total']++;
-            $estado = strtolower(trim((string) ($equipo['nombre_estado'] ?? '')));
-
-            if ($estado === 'disponible') {
-                $totales['disponible']++;
-            } elseif ($estado === 'prestado') {
-                $totales['prestado']++;
-            } elseif ($estado === 'mantenimiento') {
-                $totales['mantenimiento']++;
-            }
+        $idTipo = $this->entero($this->texto($datos, 'id_tipo'));
+        $idMarca = $this->entero($this->texto($datos, 'id_marca'));
+        $idEstado = $this->entero($this->texto($datos, 'id_estado'));
+        $idAmbien = null;
+        if ($this->texto($datos, 'id_ambien') != '') {
+            $idAmbien = $this->entero($this->texto($datos, 'id_ambien'));
         }
 
-        return $totales;
+        if (!$this->obtener($serial)) {
+            return 'El equipo no existe.';
+        }
+        if (!$this->existe("SELECT COUNT(*) FROM tipo_equipo WHERE id_tipo = ?", $idTipo)) {
+            return 'Selecciona un tipo válido.';
+        }
+        if (!$this->existe("SELECT COUNT(*) FROM marca WHERE id_marca = ?", $idMarca)) {
+            return 'Selecciona una marca válida.';
+        }
+        if (!$this->existe("SELECT COUNT(*) FROM estado WHERE id_estado = ? AND tipo_estado = 'EQUIPO'", $idEstado)) {
+            return 'Selecciona un estado válido.';
+        }
+        if ($idAmbien !== null && !$this->existe("SELECT COUNT(*) FROM ambien WHERE id_ambien = ?", $idAmbien)) {
+            return 'Selecciona un ambiente válido.';
+        }
+
+        $stmt = $this->db->prepare(
+            "UPDATE equipo_electronico SET id_tipo = ?, id_marca = ?, id_estado = ?, id_ambien = ? WHERE serial = ?"
+        );
+        $stmt->execute([$idTipo, $idMarca, $idEstado, $idAmbien, $serial]);
+        return '';
+    }
+
+    // Pasa el equipo a 'Inactivo' o 'Disponible'. Un equipo prestado no se puede inactivar.
+    // Devuelve '' si salió bien, o el motivo del error.
+    public function cambiarEstado($serial, $nombreEstado)
+    {
+        $equipo = $this->obtener($serial);
+        if (!$equipo) {
+            return 'El equipo no existe.';
+        }
+
+        $idEstado = $this->buscarId("SELECT id_estado FROM estado WHERE nombre_estado = ? AND tipo_estado = 'EQUIPO'", $nombreEstado);
+        if ($idEstado == 0) {
+            return 'No existe el estado ' . $nombreEstado . '.';
+        }
+
+        if ($nombreEstado == 'Inactivo' && strtolower($equipo['nombre_estado']) == 'prestado') {
+            return 'No se puede inactivar un equipo que está prestado.';
+        }
+
+        $stmt = $this->db->prepare("UPDATE equipo_electronico SET id_estado = ? WHERE serial = ?");
+        $stmt->execute([$idEstado, $serial]);
+        return '';
+    }
+
+    // ---------- Ayudas ----------
+
+    // Primera letra en mayúscula y las demás en minúsculas. Ejemplo: "eQ-0011" => "Eq-0011"
+    private function capitalizar($texto)
+    {
+        return mb_strtoupper(mb_substr($texto, 0, 1)) . mb_strtolower(mb_substr($texto, 1));
+    }
+
+    // Lee un campo de un arreglo como texto sin espacios sobrantes ('' si no existe o no es texto).
+    private function texto($arreglo, $campo)
+    {
+        if (!isset($arreglo[$campo]) || is_array($arreglo[$campo])) {
+            return '';
+        }
+        return trim((string) $arreglo[$campo]);
+    }
+
+    // Convierte a número entero positivo; devuelve 0 si no son solo dígitos.
+    private function entero($texto)
+    {
+        if ($texto == '' || !ctype_digit($texto) || strlen($texto) > 9) {
+            return 0;
+        }
+        return (int) $texto;
+    }
+
+    // Ejecuta una consulta con un valor y dice si encontró al menos un registro.
+    private function existe($sql, $valor)
+    {
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$valor]);
+        return $stmt->fetchColumn() > 0;
+    }
+
+    // Ejecuta una consulta con un valor y devuelve el id encontrado (0 si no hay).
+    private function buscarId($sql, $valor)
+    {
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$valor]);
+        $id = $stmt->fetchColumn();
+        return $id ? (int) $id : 0;
     }
 }

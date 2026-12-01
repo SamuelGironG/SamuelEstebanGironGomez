@@ -404,7 +404,6 @@ button { font: inherit; }
 .head-actions { display: flex; gap: 12px; align-items: center; }
 .bulk { position: relative; }
 .btn-back { position: absolute; top: 0; right: 0; padding: 9px 16px; }
-.bulk-amb { display: flex; align-items: center; gap: 14px; padding: 0 24px 18px; color: #c9d0d8; font-size: .9rem; }
 .amb-select {
   background: #1f2328; color: #eef1f4; border: 1px solid #3b424c; border-radius: 8px;
   padding: 9px 12px; font: inherit; font-size: .9rem; min-width: 190px;
@@ -415,3 +414,97 @@ button { font: inherit; }
 .flash-ok { background: rgba(74, 222, 128, .1); border-color: rgba(74, 222, 128, .35); color: #86efac; }
 .flash-error { background: rgba(248, 113, 113, .1); border-color: rgba(248, 113, 113, .35); color: #fca5a5; }
 .template-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* Menú de tres puntos del listado */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.equip-table th.col-acciones, .equip-table td.col-acciones { width: 56px; text-align: right; padding-left: 8px; }
+.kebab {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 8px;
+  background: transparent; border: 1px solid transparent; color: #aab3bd; cursor: pointer;
+}
+.kebab:hover, .kebab[aria-expanded="true"] { background: #2f353d; border-color: #414a55; color: #fff; }
+.row-menu {
+  position: fixed; z-index: 50; min-width: 160px; padding: 6px; border-radius: 10px;
+  background: #2b3036; border: 1px solid #424a55; box-shadow: 0 12px 28px rgba(0, 0, 0, .45);
+}
+.row-menu[hidden] { display: none; }
+.row-menu form { margin: 0; }
+.row-menu a, .row-menu button {
+  display: block; width: 100%; text-align: left; padding: 10px 12px; border: 0; border-radius: 6px;
+  background: transparent; color: #e6eaee; font: inherit; font-size: .92rem; cursor: pointer;
+}
+.row-menu a:hover, .row-menu button:hover:not(:disabled) { background: #363d46; }
+.row-menu .danger { color: #f87171; }
+.row-menu button:disabled { opacity: .45; cursor: not-allowed; }
+.fila-inactiva td:not(.col-acciones) { opacity: .5; }
+.form-group input[readonly] { opacity: .65; cursor: not-allowed; }
+
+/* Colores de las etiquetas de las tarjetas de usuarios */
+.stat-yellow { color: #f6c244; }
+.stat-red { color: #f87171; }
+.stat-green { color: #4ade80; }
+
+/* Paginación de los listados */
+.pager { align-items: center; }
+.pager[hidden] { display: none; }
+.pager span { color: #9aa3ad; font-size: .92rem; white-space: nowrap; }
+
+/* Préstamos */
+.badge-blue { background: rgba(122, 167, 247, .14); color: #8fb4ff; }
+.nota { display: block; margin-top: 3px; color: #99a3ae; font-size: .82rem; }
+.nota-amarilla { color: #f6c244; }
+.nota-roja { color: #fb923c; }
+.solicitante { display: block; font-weight: 500; }
+.enlace-fila:hover { text-decoration: underline; }
+.equipo-celda { display: flex; align-items: center; gap: 12px; }
+.equipo-celda strong { display: block; font-weight: 600; color: #f3f5f7; }
+.equipo-icono {
+  width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+  display: grid; place-items: center; background: #343b44; color: #cfd6dd;
+}
+.col-acciones form { margin: 0; display: inline; }
+.btn-fila { padding: 9px 16px; }
+
+.solicitud-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+.solicitud-columna { display: grid; gap: 24px; }
+.campo { margin-top: 18px; }
+.equipo-tarjeta {
+  margin-top: 16px; display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  background: #2b3036; border: 1px solid #353c45; border-radius: 10px;
+}
+.equipo-tarjeta[hidden] { display: none; }
+.equipo-texto { flex: 1; display: grid; gap: 2px; }
+.equipo-texto strong { color: #f3f5f7; }
+.equipo-texto span { color: #99a3ae; font-size: .88rem; }
+.fechas-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+.form-group small { color: #8b95a1; font-size: .8rem; }
+.form-group input[type="date"] { color-scheme: dark; }
+.resumen dl { margin: 18px 0 0; }
+.resumen dl div { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #313842; }
+.resumen dt { color: #a0aab4; }
+.resumen dd { margin: 0; font-weight: 600; }
+.resumen-nota { margin: 16px 0 0; padding: 14px 16px; border-radius: 10px; background: #2b3036; color: #aab3bd; font-size: .9rem; }
+
+.detalle-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px; }
+.detalle { margin: 14px 0 0; }
+.detalle div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #313842; }
+.detalle dt { color: #a0aab4; }
+.detalle dd { margin: 0; text-align: right; font-weight: 500; }
+
+@media (max-width: 1000px) {
+  .solicitud-grid, .detalle-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .fechas-grid { grid-template-columns: 1fr; }
+}
+
+/* Campana de entregas pendientes */
+.nav-bell { position: relative; display: inline-flex; align-items: center; }
+.bell-count {
+  position: absolute; top: 16px; right: -10px; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 999px; background: #f87171; color: #1b1e22; font-size: .72rem; font-weight: 700;
+  display: grid; place-items: center; line-height: 1;
+}
+.entrega-fila-nota { display: block; margin-top: 3px; font-size: .82rem; color: #99a3ae; }
+.form-actions .nota { margin: 0 auto 0 0; align-self: center; }
+.form-actions form { margin: 0; }

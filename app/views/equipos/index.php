@@ -4,7 +4,7 @@ $equipos = $equipos ?? [];
 $totales = $totales ?? ['total' => 0, 'disponible' => 0, 'prestado' => 0, 'mantenimiento' => 0];
 $title = 'Equipos electrónicos | Sistema de Préstamo de Equipos';
 $active = 'equipos';
-function e($v): string { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); }
+require_once __DIR__ . '/../layouts/ayudas.php';
 
 require __DIR__ . '/../layouts/header.php';
 ?>
@@ -65,15 +65,16 @@ require __DIR__ . '/../layouts/header.php';
               <th>CATEGORÍA</th>
               <th>AMBIENTE</th>
               <th>ESTADO</th>
+              <th class="col-acciones"><span class="sr-only">Acciones</span></th>
             </tr>
           </thead>
           <tbody id="equiposBody">
             <tr id="sinResultados" hidden>
-              <td colspan="5" class="empty">Ningún equipo coincide con el filtro.</td>
+              <td colspan="6" class="empty">Ningún equipo coincide con el filtro.</td>
             </tr>
             <?php if (empty($equipos)): ?>
               <tr>
-                <td colspan="5" class="empty">No hay equipos registrados.</td>
+                <td colspan="6" class="empty">No hay equipos registrados.</td>
               </tr>
             <?php else: ?>
               <?php foreach ($equipos as $eq): ?>
@@ -85,14 +86,39 @@ require __DIR__ . '/../layouts/header.php';
                   if (str_contains($ek, 'dispon')) $cls .= ' badge-green';
                   elseif (str_contains($ek, 'presta')) $cls .= ' badge-orange';
                   elseif (str_contains($ek, 'manten')) $cls .= ' badge-red';
+                  $inactivo = $ek === 'inactivo';
+                  $prestado = $ek === 'prestado';
+                  $serial = (string) ($eq['serial'] ?? '');
                 ?>
-                <tr data-tipo="<?php echo e(mb_strtolower((string) ($eq['nombre_tipo'] ?? ''))); ?>"
+                <tr class="<?php echo $inactivo ? "fila-inactiva" : ""; ?>" data-tipo="<?php echo e(mb_strtolower((string) ($eq["nombre_tipo"] ?? ""))); ?>"
                     data-texto="<?php echo e(mb_strtolower($nombre . ' ' . ($eq['serial'] ?? ''))); ?>">
                   <td class="name"><?php echo e($nombre !== '' ? $nombre : 'Equipo'); ?></td>
                   <td><?php echo e($eq['serial'] ?? ''); ?></td>
                   <td><?php echo e($eq['nombre_tipo'] ?? ''); ?></td>
                   <td><?php echo e($eq['nombre_ambiente'] ?? '—'); ?></td>
                   <td><span class="<?php echo e($cls); ?>"><?php echo e($estado); ?></span></td>
+                  <td class="col-acciones">
+                    <button type="button" class="kebab" aria-haspopup="true" aria-expanded="false"
+                            aria-label="Acciones del equipo <?php echo e($serial); ?>">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                        <circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle>
+                      </svg>
+                    </button>
+                    <div class="row-menu" role="menu" hidden>
+                      <a role="menuitem" href="index.php?action=editar_equipo&amp;serial=<?php echo e(rawurlencode($serial)); ?>">Editar</a>
+                      <form method="post" action="index.php?action=<?php echo $inactivo ? 'activar_equipo' : 'inactivar_equipo'; ?>"
+                            data-confirm="<?php echo e(($inactivo ? '¿Activar' : '¿Inactivar') . ' el equipo ' . $serial . '?'); ?>">
+                        <input type="hidden" name="serial" value="<?php echo e($serial); ?>">
+                        <?php if ($inactivo): ?>
+                          <button type="submit" role="menuitem">Activar</button>
+                        <?php elseif ($prestado): ?>
+                          <button type="button" role="menuitem" class="danger" disabled title="Un equipo prestado no se puede inactivar">Inactivar</button>
+                        <?php else: ?>
+                          <button type="submit" role="menuitem" class="danger">Inactivar</button>
+                        <?php endif; ?>
+                      </form>
+                    </div>
+                  </td>
                 </tr>
               <?php endforeach; ?>
             <?php endif; ?>
@@ -101,12 +127,14 @@ require __DIR__ . '/../layouts/header.php';
       </div>
 
       <div class="panel-foot">
-        <span>Mostrando <span id="contador"><?php echo count($equipos); ?></span> de <?php echo count($equipos); ?> equipos</span>
-        <div class="pager">
-          <button type="button" disabled>Anterior</button>
-          <button type="button" disabled>Siguiente</button>
+        <span>Mostrando <span id="contador"><?php echo count($equipos); ?></span> de <span id="total"><?php echo count($equipos); ?></span> equipos</span>
+        <div class="pager" id="paginador" hidden>
+          <button type="button" id="btnAnterior" disabled>Anterior</button>
+          <span id="paginaInfo"></span>
+          <button type="button" id="btnSiguiente" disabled>Siguiente</button>
         </div>
       </div>
     </section>
-<script src="js/equipos-listado.js?v=1"></script>
+<script src="js/confirmar.js?v=1"></script>
+<script src="js/listado.js?v=6"></script>
 <?php require __DIR__ . '/../layouts/footer.php'; ?>
