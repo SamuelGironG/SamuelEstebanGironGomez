@@ -8,7 +8,6 @@ $active = 'entregas';
 
 require __DIR__ . '/../layouts/header.php';
 ?>
-    <p class="bulk-crumb"><a href="index.php?action=prestamos">Préstamos</a> / <span>Entregas pendientes</span></p>
     <section class="page-head">
       <div>
         <h1>Entregas pendientes</h1>

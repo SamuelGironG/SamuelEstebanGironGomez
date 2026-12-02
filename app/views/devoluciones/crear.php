@@ -11,7 +11,7 @@ $active = 'devoluciones';
 
 require __DIR__ . '/../layouts/header.php';
 ?>
-    <p class="bulk-crumb"><a href="index.php?action=devoluciones">Devoluciones</a> / <span>Registrar devolución</span></p>
+  
     <div class="page-head page-head-simple">
       <div>
         <h1>Registro de devolución de equipos</h1>

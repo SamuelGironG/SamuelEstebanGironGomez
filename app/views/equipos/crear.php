@@ -118,7 +118,7 @@ require __DIR__ . '/../layouts/header.php';
             </div>
           </div>
           <pre class="code">codigo,tipo,marca,ambiente,estado
-EQ-0011,Computador,Lenovo,Ambiente 4010,Disponible</pre>
+          EQ-0011,Computador,Lenovo,Ambiente 4010,Disponible</pre>
           <ul class="checks">
             <li>La primera fila lleva los encabezados; el separador puede ser coma, punto y coma o tabulación.</li>
             <li>El código identifica al equipo y no puede repetirse ni ya existir en el inventario.</li>

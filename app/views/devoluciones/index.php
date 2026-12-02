@@ -17,7 +17,6 @@ $totalATiempo = count($devoluciones) - $totalConRetraso;
 
 require __DIR__ . '/../layouts/header.php';
 ?>
-    <p class="bulk-crumb"><span>Devoluciones</span></p>
     <section class="page-head">
       <div>
         <h1>Devoluciones</h1>

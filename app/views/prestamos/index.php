@@ -19,7 +19,6 @@ foreach ($prestamos as $p) {
 
 require __DIR__ . '/../layouts/header.php';
 ?>
-    <p class="bulk-crumb"><span>Préstamos</span></p>
     <section class="page-head">
       <div>
         <h1>Préstamos</h1>

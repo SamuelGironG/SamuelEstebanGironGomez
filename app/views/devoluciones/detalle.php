@@ -22,7 +22,7 @@ if ($dias > 0) {
 
 require __DIR__ . '/../layouts/header.php';
 ?>
-    <p class="bulk-crumb"><a href="index.php?action=devoluciones">Devoluciones</a> / <span>Devolución de <?php echo htmlspecialchars($codigoP); ?></span></p>
+
     <div class="page-head page-head-simple">
       <div>
         <h1>Devolución de <?php echo htmlspecialchars($codigoP); ?></h1>

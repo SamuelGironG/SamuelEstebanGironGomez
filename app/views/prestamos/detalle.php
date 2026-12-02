@@ -25,7 +25,6 @@ if ($prestamo['fecha_entrega_equipo'] != '') {
 
 require __DIR__ . '/../layouts/header.php';
 ?>
-    <p class="bulk-crumb"><a href="index.php?action=prestamos">Préstamos</a> / <span><?php echo htmlspecialchars($codigoP); ?></span></p>
     <div class="page-head page-head-simple">
       <div>
         <h1>Préstamo <?php echo htmlspecialchars($codigoP); ?></h1>

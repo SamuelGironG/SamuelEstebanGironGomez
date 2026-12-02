@@ -1,14 +1,11 @@
 <?php
 
-// Punto de entrada del sistema: todas las páginas pasan por aquí con ?action=nombre.
-// Carga las clases, crea los controladores y llama al que corresponde según la acción.
+// Punto de entrada del sistema: todas las páginas pasan por aquí con ?action=nombre..
 
 declare(strict_types=1);
 
-session_start(); // la sesión guarda al administrador que inició sesión y los avisos de una sola vez
-date_default_timezone_set('America/Bogota'); // las fechas se guardan con la hora local
-
-// Configuración, modelos (consultas a la base de datos) y controladores (lógica de cada pantalla)
+session_start(); 
+date_default_timezone_set('America/Bogota'); 
 
 require_once __DIR__ . '/app/config/database.php';
 require_once __DIR__ . '/app/models/Usuario.php';
@@ -23,7 +20,6 @@ require_once __DIR__ . '/app/controllers/FichaController.php';
 require_once __DIR__ . '/app/controllers/PrestamoController.php';
 require_once __DIR__ . '/app/controllers/DevolucionController.php';
 
-// Conexión a la base de datos y creación de modelos y controladores (cada controlador recibe su modelo y el de login)
 $database = new Database();
 $pdo = $database->conectar();
 
@@ -43,7 +39,6 @@ if (!empty($_SESSION['usuario'])) {
     $entregasPendientes = $prestamoModel->contarEntregasPendientes();
 }
 
-// Acción pedida en la URL; si no hay ninguna (o no existe), se muestra el login
 $action = $_GET['action'] ?? 'login';
 
 switch ($action) {
