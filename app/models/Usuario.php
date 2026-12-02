@@ -316,7 +316,6 @@ class Usuario
         return '';
     }
 
-    // ---------- Ayudas ----------
 
     // Una contraseña segura tiene de 8 a 72 caracteres (72 es el máximo que cifra bcrypt) e incluye
     // una mayúscula, una minúscula, un número y un carácter especial (cualquiera que no sea letra, número ni espacio).

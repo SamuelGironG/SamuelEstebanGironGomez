@@ -36,13 +36,57 @@ $correos = [];
 foreach ($correosExistentes as $correo) {
     $correos[] = strtolower($correo);
 }
+
+// 10 registros de ejemplo para las plantillas .csv y .txt.
+// Se evita repetir documentos y correos que ya existan en el sistema.
+$personas = [
+    ['Laura', 'Gómez Ruiz'],
+    ['Juan', 'Pérez Díaz'],
+    ['María', 'Rodríguez Silva'],
+    ['Carlos', 'Martínez López'],
+    ['Ana', 'Torres Ramírez'],
+    ['Andrés', 'Ramírez Castro'],
+    ['Sofía', 'Herrera Vargas'],
+    ['Diego', 'Moreno Ríos'],
+    ['Valentina', 'Jiménez Ortiz'],
+    ['Santiago', 'Castro Peña'],
+];
+$estadoEjemplo = in_array('Activo', $nombresEstados, true) ? 'Activo' : (isset($nombresEstados[0]) ? $nombresEstados[0] : '');
+$rolEjemplo = in_array('Aprendiz', $nombresRoles, true) ? 'Aprendiz' : (isset($nombresRoles[0]) ? $nombresRoles[0] : '');
+$ejemplosUsuarios = [];
+$documentoBase = 1001234501;
+$telefonoBase = 3101234501;
+foreach ($personas as $indice => $persona) {
+    while (in_array((string) $documentoBase, $documentos, true)) {
+        $documentoBase++;
+    }
+    $correoEjemplo = 'usuario' . ($indice + 1) . '@correo.edu';
+    $intento = 1;
+    while (in_array(strtolower($correoEjemplo), $correos, true)) {
+        $intento++;
+        $correoEjemplo = 'usuario' . ($indice + 1) . '.' . $intento . '@correo.edu';
+    }
+    $ejemplosUsuarios[] = [
+        (string) $documentoBase,
+        $persona[0],
+        $persona[1],
+        $correoEjemplo,
+        (string) ($telefonoBase + $indice),
+        'Clave123*',
+        $estadoEjemplo,
+        '',
+        $rolEjemplo,
+    ];
+    $documentoBase++;
+}
 ?>
     <div class="bulk" id="bulk"
          data-estados="<?php echo htmlspecialchars(json_encode((object) $estadosPorId)); ?>"
          data-roles="<?php echo htmlspecialchars(json_encode($nombresRoles)); ?>"
          data-fichas="<?php echo htmlspecialchars(json_encode((object) $nombresFichas)); ?>"
          data-documentos="<?php echo htmlspecialchars(json_encode($documentos)); ?>"
-         data-correos="<?php echo htmlspecialchars(json_encode($correos)); ?>">
+         data-correos="<?php echo htmlspecialchars(json_encode($correos)); ?>"
+         data-ejemplos="<?php echo htmlspecialchars(json_encode($ejemplosUsuarios)); ?>">
       <a class="btn-outline btn-back" href="index.php?action=usuarios">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
         Volver a usuarios
@@ -111,8 +155,13 @@ foreach ($correosExistentes as $correo) {
               </button>
             </div>
           </div>
-          <pre class="code">documento,nombre,apellido,correo,telefono,contrasena,estado,ficha,rol
-1001234501,Laura,Gómez Ruiz,laura.gomez@correo.edu,3101234501,Clave123*,Activo,,Aprendiz</pre>
+          <pre class="code"><?php
+            $lineasEjemplo = ['documento,nombre,apellido,correo,telefono,contrasena,estado,ficha,rol'];
+            foreach ($ejemplosUsuarios as $filaEjemplo) {
+                $lineasEjemplo[] = implode(',', $filaEjemplo);
+            }
+            echo htmlspecialchars(implode("\n", $lineasEjemplo));
+          ?></pre>
           <ul class="checks">
             <li>La primera fila lleva los encabezados; el separador puede ser coma, punto y coma o tabulación.</li>
             <li>El documento identifica al usuario y no puede repetirse ni ya existir; el correo tampoco.</li>
@@ -162,5 +211,5 @@ foreach ($correosExistentes as $correo) {
     </div>
 
 <script src="js/archivo.js?v=2"></script>
-<script src="js/usuarios-crear.js?v=7"></script>
+<script src="js/usuarios-crear.js?v=8"></script>
 <?php require __DIR__ . '/../layouts/footer.php'; ?>

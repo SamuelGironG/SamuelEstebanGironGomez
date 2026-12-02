@@ -42,13 +42,35 @@ require __DIR__ . '/../layouts/header.php';
       foreach ($codigosExistentes as $codigo) {
           $existentes[] = strtoupper($codigo);
       }
+
+      // 10 registros de ejemplo para las plantillas .csv y .txt.
+      // Se usan los catálogos reales y se evitan códigos que ya existan.
+      $totalTipos = count($nombresTipos);
+      $totalMarcas = count($nombresMarcas);
+      $totalAmbientes = count($nombresAmbientes);
+      $estadoEquipoEjemplo = in_array('Disponible', $nombresEstados, true) ? 'Disponible' : (isset($nombresEstados[0]) ? $nombresEstados[0] : '');
+      $ejemplosEquipos = [];
+      $numeroCodigo = 1001;
+      for ($indice = 0; $indice < 10; $indice++) {
+          $codigoEjemplo = 'EQ-' . $numeroCodigo;
+          while (in_array(strtoupper($codigoEjemplo), $existentes, true)) {
+              $numeroCodigo++;
+              $codigoEjemplo = 'EQ-' . $numeroCodigo;
+          }
+          $tipoEjemplo = $totalTipos > 0 ? $nombresTipos[$indice % $totalTipos] : '';
+          $marcaEjemplo = $totalMarcas > 0 ? $nombresMarcas[$indice % $totalMarcas] : '';
+          $ambienteEjemplo = $totalAmbientes > 0 ? $nombresAmbientes[$indice % $totalAmbientes] : '';
+          $ejemplosEquipos[] = [$codigoEjemplo, $tipoEjemplo, $marcaEjemplo, $ambienteEjemplo, $estadoEquipoEjemplo];
+          $numeroCodigo++;
+      }
     ?>
     <div class="bulk" id="bulk"
          data-estados="<?php echo htmlspecialchars(json_encode((object) $estadosPorId)); ?>"
          data-ambientes="<?php echo htmlspecialchars(json_encode((object) $ambientesPorId)); ?>"
          data-tipos="<?php echo htmlspecialchars(json_encode($nombresTipos)); ?>"
          data-marcas="<?php echo htmlspecialchars(json_encode($nombresMarcas)); ?>"
-         data-existentes="<?php echo htmlspecialchars(json_encode($existentes)); ?>">
+         data-existentes="<?php echo htmlspecialchars(json_encode($existentes)); ?>"
+         data-ejemplos="<?php echo htmlspecialchars(json_encode($ejemplosEquipos)); ?>">
       <a class="btn-outline btn-back" href="index.php?action=equipos">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
         Volver a equipos
@@ -117,8 +139,13 @@ require __DIR__ . '/../layouts/header.php';
               </button>
             </div>
           </div>
-          <pre class="code">codigo,tipo,marca,ambiente,estado
-          EQ-0011,Computador,Lenovo,Ambiente 4010,Disponible</pre>
+          <pre class="code"><?php
+            $lineasEjemplo = ['codigo,tipo,marca,ambiente,estado'];
+            foreach ($ejemplosEquipos as $filaEjemplo) {
+                $lineasEjemplo[] = implode(',', $filaEjemplo);
+            }
+            echo htmlspecialchars(implode("\n", $lineasEjemplo));
+          ?></pre>
           <ul class="checks">
             <li>La primera fila lleva los encabezados; el separador puede ser coma, punto y coma o tabulación.</li>
             <li>El código identifica al equipo y no puede existir ya en el inventario. Si se repite dentro del archivo, solo se tiene en cuenta la primera aparición.</li>
@@ -169,5 +196,5 @@ require __DIR__ . '/../layouts/header.php';
     </div>
 
 <script src="js/archivo.js?v=2"></script>
-<script src="js/equipos-crear.js?v=12"></script>
+<script src="js/equipos-crear.js?v=13"></script>
 <?php require __DIR__ . '/../layouts/footer.php'; ?>

@@ -211,12 +211,20 @@ $('rows').onchange = function (evento) {
 };
 
 // Plantillas de ejemplo (CSV con comas y TXT con tabulaciones).
-var EJEMPLO = ['1001234501', 'Laura', 'Gómez Ruiz', 'laura.gomez@correo.edu', '3101234501', 'Clave123*', 'Activo', '', 'Aprendiz'];
+// Los 10 registros vienen del servidor en data-ejemplos.
+var EJEMPLOS = JSON.parse(datos.ejemplos);
+function contenidoPlantilla(separador) {
+  var lineas = [COLUMNAS.join(separador)];
+  for (var e = 0; e < EJEMPLOS.length; e++) {
+    lineas.push(EJEMPLOS[e].join(separador));
+  }
+  return lineas.join('\n') + '\n';
+}
 $('btnTemplate').onclick = function () {
-  descargar('plantilla_usuarios.csv', COLUMNAS.join(',') + '\n' + EJEMPLO.join(',') + '\n', 'text/csv');
+  descargar('plantilla_usuarios.csv', contenidoPlantilla(','), 'text/csv');
 };
 $('btnTemplateTxt').onclick = function () {
-  descargar('plantilla_usuarios.txt', COLUMNAS.join('\t') + '\n' + EJEMPLO.join('\t') + '\n', 'text/plain');
+  descargar('plantilla_usuarios.txt', contenidoPlantilla('\t'), 'text/plain');
 };
 
 // Enviar al servidor solo las filas válidas.

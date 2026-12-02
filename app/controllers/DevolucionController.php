@@ -31,7 +31,11 @@ class DevolucionController
             if ($resultado['error'] != '') {
                 $this->redirigir('crear_devolucion', 'error', $resultado['error']);
             }
-            $this->redirigir('devoluciones', 'ok', 'Devolución registrada. El préstamo quedó finalizado.');
+            $texto = 'Devolución registrada. El préstamo quedó finalizado.';
+            if (!empty($resultado['multa'])) {
+                $texto .= ' Se generó una multa de $ ' . number_format((float) $resultado['multa'], 0, ',', '.') . '.';
+            }
+            $this->redirigir('devoluciones', 'ok', $texto);
         }
 
         // Datos del formulario: los préstamos vigentes y las condiciones posibles del equipo.

@@ -13,12 +13,14 @@ require_once __DIR__ . '/app/models/Equipo.php';
 require_once __DIR__ . '/app/models/Ficha.php';
 require_once __DIR__ . '/app/models/Prestamo.php';
 require_once __DIR__ . '/app/models/Devolucion.php';
+require_once __DIR__ . '/app/models/Multa.php';
 require_once __DIR__ . '/app/controllers/AuthController.php';
 require_once __DIR__ . '/app/controllers/EquipoController.php';
 require_once __DIR__ . '/app/controllers/UsuarioController.php';
 require_once __DIR__ . '/app/controllers/FichaController.php';
 require_once __DIR__ . '/app/controllers/PrestamoController.php';
 require_once __DIR__ . '/app/controllers/DevolucionController.php';
+require_once __DIR__ . '/app/controllers/MultaController.php';
 
 $database = new Database();
 $pdo = $database->conectar();
@@ -32,6 +34,7 @@ $fichaController = new FichaController(new Ficha($pdo), $authController);
 $prestamoModel = new Prestamo($pdo);
 $prestamoController = new PrestamoController($prestamoModel, $authController);
 $devolucionController = new DevolucionController(new Devolucion($pdo), $authController);
+$multaController = new MultaController(new Multa($pdo), $authController);
 
 // Entregas pendientes de confirmar: las muestra la campana del menú en todas las pantallas.
 $entregasPendientes = 0;
@@ -115,6 +118,13 @@ switch ($action) {
         break;
     case 'detalle_devolucion':
         $devolucionController->detalle();
+        break;
+    // Multas por devoluciones con retraso
+    case 'multas':
+        $multaController->index();
+        break;
+    case 'pagar_multa':
+        $multaController->pagar();
         break;
     default:
         $authController->login();

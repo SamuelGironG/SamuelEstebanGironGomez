@@ -12,7 +12,7 @@ function navClass($key, $active) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?php echo htmlspecialchars($title ?? 'Sistema de Préstamo de Equipos', ENT_QUOTES, 'UTF-8'); ?></title>
-  <link rel="stylesheet" href="css/dashboard.css?v=21">
+  <link rel="stylesheet" href="css/dashboard.css?v=22">
 </head>
 <body>
   <header class="topbar">
@@ -24,7 +24,7 @@ function navClass($key, $active) {
         <a class="<?php echo navClass('prestamos', $active); ?>" href="index.php?action=prestamos">Préstamos</a>
         <a class="<?php echo navClass('devoluciones', $active); ?>" href="index.php?action=devoluciones">Devoluciones</a>
         <a class="<?php echo navClass('mantenimiento', $active); ?>" href="#">Mantenimiento</a>
-        <a class="<?php echo navClass('multas', $active); ?>" href="#">Multas</a>
+        <a class="<?php echo navClass('multas', $active); ?>" href="index.php?action=multas">Multas</a>
         <?php // Entregas pendientes que calculó index.php; se muestran en la campana. ?>
         <?php $cuantasEntregas = isset($GLOBALS['entregasPendientes']) ? (int) $GLOBALS['entregasPendientes'] : 0; ?>
         <a class="<?php echo navClass('entregas', $active); ?> nav-bell" href="index.php?action=entregas"

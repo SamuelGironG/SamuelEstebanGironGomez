@@ -120,6 +120,17 @@ class Prestamo
             return $resultado;
         }
 
+        // Un usuario con una multa pendiente no puede solicitar otro préstamo.
+        $multaPendiente = "SELECT COUNT(*) FROM multa m
+                            JOIN estado es ON m.id_estado = es.id_estado
+                            JOIN devolucion d ON m.id_devolucion = d.id_devolucion
+                            JOIN prestamo p ON d.id_prestamo = p.id_prestamo
+                            WHERE p.id_usuario_aprendiz = ? AND es.nombre_estado = 'Pendiente' AND es.tipo_estado = 'MULTA'";
+        if ($this->existe($multaPendiente, $documento)) {
+            $resultado['error'] = 'No puedes solicitar un préstamo porque tienes una multa pendiente de pago.';
+            return $resultado;
+        }
+
         // Hay que elegir un equipo (no se asigna ninguno por defecto).
         if ($codigo == '') {
             $resultado['error'] = 'Selecciona un equipo.';
@@ -225,7 +236,6 @@ class Prestamo
         return '';
     }
 
-    // ---------- Ayudas ----------
 
     // Cuando una solicitud sale de la cola (se cancela o se entrega), las que esperaban
     // detrás del mismo equipo avanzan un lugar en el turno.

@@ -196,12 +196,20 @@ $('rows').onchange = function (evento) {
 };
 
 // Plantillas de ejemplo (CSV con comas y TXT con tabulaciones).
-var EJEMPLO = ['EQ-0011', 'Computador', 'Lenovo', 'Ambiente 4010', 'Disponible'];
+// Los 10 registros vienen del servidor en data-ejemplos.
+var EJEMPLOS = JSON.parse(datos.ejemplos);
+function contenidoPlantilla(separador) {
+  var lineas = [COLUMNAS.join(separador)];
+  for (var e = 0; e < EJEMPLOS.length; e++) {
+    lineas.push(EJEMPLOS[e].join(separador));
+  }
+  return lineas.join('\n') + '\n';
+}
 $('btnTemplate').onclick = function () {
-  descargar('plantilla_equipos.csv', COLUMNAS.join(',') + '\n' + EJEMPLO.join(',') + '\n', 'text/csv');
+  descargar('plantilla_equipos.csv', contenidoPlantilla(','), 'text/csv');
 };
 $('btnTemplateTxt').onclick = function () {
-  descargar('plantilla_equipos.txt', COLUMNAS.join('\t') + '\n' + EJEMPLO.join('\t') + '\n', 'text/plain');
+  descargar('plantilla_equipos.txt', contenidoPlantilla('\t'), 'text/plain');
 };
 
 // Enviar al servidor solo las filas válidas.

@@ -91,7 +91,7 @@ class Devolucion
     // $documentoAdmin es el administrador que tiene la sesión iniciada.
     public function crear($datos, $documentoAdmin)
     {
-        $resultado = ['error' => '', 'id' => 0];
+        $resultado = ['error' => '', 'id' => 0, 'multa' => 0];
 
         $idPrestamo = $this->texto($datos, 'id_prestamo');
         $fecha = $this->texto($datos, 'fecha_devolucion');
@@ -106,7 +106,7 @@ class Devolucion
         $prestamo = false;
         if (ctype_digit($idPrestamo) && strlen($idPrestamo) <= 9) {
             $stmt = $this->db->prepare(
-                "SELECT p.id_prestamo, p.codigo, p.fecha_entrega_equipo
+                "SELECT p.id_prestamo, p.codigo, p.fecha_entrega_equipo, p.fecha_devolucion_programada
                  FROM prestamo p JOIN estado es ON p.id_estado = es.id_estado
                  WHERE p.id_prestamo = ? AND es.nombre_estado = 'Vigente' AND es.tipo_estado = 'PRESTAMO'"
             );
@@ -153,7 +153,8 @@ class Devolucion
                  VALUES (?, ?, ?, ?, ?)"
             );
             // Se guarda la fecha elegida con la hora actual.
-            $stmt->execute([$fecha . ' ' . date('H:i:s'), $observaciones == '' ? null : $observaciones,
+            $fechaHora = $fecha . ' ' . date('H:i:s');
+            $stmt->execute([$fechaHora, $observaciones == '' ? null : $observaciones,
                             $idCondicion, $prestamo['id_prestamo'], $documentoAdmin]);
             $resultado['id'] = (int) $this->db->lastInsertId();
 
@@ -162,6 +163,13 @@ class Devolucion
 
             $stmt = $this->db->prepare("UPDATE equipo_electronico SET id_estado = ? WHERE serial = ?");
             $stmt->execute([$idEquipo, $prestamo['codigo']]);
+
+            // Si la devolución fue con retraso, la multa se genera en la misma transacción.
+            $multa = new Multa($this->db);
+            $idMulta = $multa->generar($resultado['id'], $prestamo['fecha_devolucion_programada'], $fechaHora);
+            if ($idMulta > 0) {
+                $resultado['multa'] = $multa->valor($idMulta);
+            }
 
             $this->db->commit();
         } catch (Exception $e) {
