@@ -1,0 +1,11 @@
+﻿codigo,tipo,marca,ambiente,estado
+EQ-1001,Computador,Acer,Ambiente 4010,Disponible
+EQ-1002,Proyector,Apple,Ambiente 4011,Disponible
+EQ-1003,Computador,Asus,Ambiente 4012,Disponible
+EQ-1004,Proyector,BenQ,Ambiente 4013,Disponible
+EQ-1005,Computador,Dell,Ambiente 4014,Disponible
+EQ-1006,Proyector,Epson,Ambiente 4015,Disponible
+EQ-1007,Computador,HP,Ambiente 4016,Disponible
+EQ-1008,Proyector,Lenovo,Ambiente 4017,Disponible
+EQ-1009,Computador,Optoma,Ambiente 4018,Disponible
+EQ-1010,Proyector,ViewSonic,Ambiente 4019,Disponible

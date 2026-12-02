@@ -1,0 +1,11 @@
+﻿documento,nombre,apellido,correo,telefono,contrasena,estado,ficha,rol
+1001234501,Laura,Gómez Ruiz,usuario1@correo.edu,3101234501,Clave123*,Activo,,Administrador
+1001234502,Juan,Pérez Díaz,usuario2@correo.edu,3101234502,Clave123*,Activo,,Administrador
+1001234503,María,Rodríguez Silva,usuario3@correo.edu,3101234503,Clave123*,Activo,,Administrador
+1001234504,Carlos,Martínez López,usuario4@correo.edu,3101234504,Clave123*,Activo,,Administrador
+1001234505,Ana,Torres Ramírez,usuario5@correo.edu,3101234505,Clave123*,Activo,,Administrador
+1001234506,Andrés,Ramírez Castro,usuario6@correo.edu,3101234506,Clave123*,Activo,,Administrador
+1001234507,Sofía,Herrera Vargas,usuario7@correo.edu,3101234507,Clave123*,Activo,,Administrador
+1001234508,Diego,Moreno Ríos,usuario8@correo.edu,3101234508,Clave123*,Activo,,Administrador
+1001234509,Valentina,Jiménez Ortiz,usuario9@correo.edu,3101234509,Clave123*,Activo,,Administrador
+1001234510,Santiago,Castro Peña,usuario10@correo.edu,3101234510,Clave123*,Activo,,Administrador
