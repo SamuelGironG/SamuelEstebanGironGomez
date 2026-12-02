@@ -52,7 +52,7 @@ $personas = [
     ['Santiago', 'Castro Peña'],
 ];
 $estadoEjemplo = in_array('Activo', $nombresEstados, true) ? 'Activo' : (isset($nombresEstados[0]) ? $nombresEstados[0] : '');
-$rolEjemplo = in_array('Aprendiz', $nombresRoles, true) ? 'Aprendiz' : (isset($nombresRoles[0]) ? $nombresRoles[0] : '');
+$rolEjemplo = in_array('Administrador', $nombresRoles, true) ? 'Administrador' : (isset($nombresRoles[0]) ? $nombresRoles[0] : '');
 $ejemplosUsuarios = [];
 $documentoBase = 1001234501;
 $telefonoBase = 3101234501;
