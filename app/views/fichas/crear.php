@@ -76,4 +76,4 @@ require __DIR__ . '/../layouts/header.php';
         <button type="submit" class="btn-add">Guardar ficha</button>
       </div>
     </form>
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+

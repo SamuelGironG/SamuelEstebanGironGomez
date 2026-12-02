@@ -212,4 +212,4 @@ foreach ($personas as $indice => $persona) {
 
 <script src="js/archivo.js?v=2"></script>
 <script src="js/usuarios-crear.js?v=8"></script>
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+

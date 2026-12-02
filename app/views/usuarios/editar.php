@@ -106,4 +106,4 @@ require __DIR__ . '/../layouts/header.php';
         <button type="submit" class="btn-add">Guardar cambios</button>
       </div>
     </form>
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+

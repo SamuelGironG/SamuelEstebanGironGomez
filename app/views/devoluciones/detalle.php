@@ -69,4 +69,4 @@ require __DIR__ . '/../layouts/header.php';
       <h2>Observaciones</h2>
       <p class="observaciones-texto"><?php echo htmlspecialchars($devolucion['observaciones'] != '' ? $devolucion['observaciones'] : 'Sin observaciones.'); ?></p>
     </section>
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+

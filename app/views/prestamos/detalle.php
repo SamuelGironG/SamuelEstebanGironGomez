@@ -102,4 +102,4 @@ require __DIR__ . '/../layouts/header.php';
       </div>
     <?php endif; ?>
 <script src="js/confirmar.js?v=1"></script>
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+

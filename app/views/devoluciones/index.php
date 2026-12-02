@@ -138,4 +138,4 @@ require __DIR__ . '/../layouts/header.php';
       </div>
     </section>
 <script src="js/listado.js?v=6"></script>
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+

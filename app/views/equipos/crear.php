@@ -197,4 +197,4 @@ require __DIR__ . '/../layouts/header.php';
 
 <script src="js/archivo.js?v=2"></script>
 <script src="js/equipos-crear.js?v=13"></script>
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+

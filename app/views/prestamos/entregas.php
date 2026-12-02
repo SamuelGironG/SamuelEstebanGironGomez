@@ -86,4 +86,4 @@ require __DIR__ . '/../layouts/header.php';
       </div>
     </section>
 <script src="js/confirmar.js?v=1"></script>
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+

@@ -143,4 +143,4 @@ require __DIR__ . '/../layouts/header.php';
     </section>
 <script src="js/confirmar.js?v=1"></script>
 <script src="js/listado.js?v=6"></script>
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+

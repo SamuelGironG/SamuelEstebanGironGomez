@@ -23,7 +23,6 @@ function navClass($key, $active) {
         <a class="<?php echo navClass('usuarios', $active); ?>" href="index.php?action=usuarios">Usuarios</a>
         <a class="<?php echo navClass('prestamos', $active); ?>" href="index.php?action=prestamos">Préstamos</a>
         <a class="<?php echo navClass('devoluciones', $active); ?>" href="index.php?action=devoluciones">Devoluciones</a>
-        <a class="<?php echo navClass('mantenimiento', $active); ?>" href="#">Mantenimiento</a>
         <a class="<?php echo navClass('multas', $active); ?>" href="index.php?action=multas">Multas</a>
         <?php // Entregas pendientes que calculó index.php; se muestran en la campana. ?>
         <?php $cuantasEntregas = isset($GLOBALS['entregasPendientes']) ? (int) $GLOBALS['entregasPendientes'] : 0; ?>

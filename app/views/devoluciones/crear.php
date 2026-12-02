@@ -119,4 +119,4 @@ require __DIR__ . '/../layouts/header.php';
       </aside>
     </form>
 <script src="js/devolucion-crear.js?v=2"></script>
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+

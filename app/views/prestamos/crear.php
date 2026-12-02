@@ -112,4 +112,4 @@ require __DIR__ . '/../layouts/header.php';
       </aside>
     </form>
 <script src="js/prestamo-crear.js?v=2"></script>
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+
