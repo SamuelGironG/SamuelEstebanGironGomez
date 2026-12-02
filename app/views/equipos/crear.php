@@ -121,7 +121,7 @@ require __DIR__ . '/../layouts/header.php';
           EQ-0011,Computador,Lenovo,Ambiente 4010,Disponible</pre>
           <ul class="checks">
             <li>La primera fila lleva los encabezados; el separador puede ser coma, punto y coma o tabulación.</li>
-            <li>El código identifica al equipo y no puede repetirse ni ya existir en el inventario.</li>
+            <li>El código identifica al equipo y no puede existir ya en el inventario. Si se repite dentro del archivo, solo se tiene en cuenta la primera aparición.</li>
             <li>tipo debe ser uno de<?php if ($tipos): ?>: <?php echo htmlspecialchars(implode(', ', $nombresTipos)); ?><?php endif; ?>.</li>
             <li>marca debe ser una de<?php if ($marcas): ?>: <?php echo htmlspecialchars(implode(', ', $nombresMarcas)); ?><?php endif; ?>.</li>
             <li>estado se escribe con su nombre y debe existir en el sistema<?php if ($estados): ?> (<?php echo htmlspecialchars(implode(', ', $nombresEstados)); ?>)<?php endif; ?>.</li>
@@ -169,5 +169,5 @@ require __DIR__ . '/../layouts/header.php';
     </div>
 
 <script src="js/archivo.js?v=2"></script>
-<script src="js/equipos-crear.js?v=11"></script>
+<script src="js/equipos-crear.js?v=12"></script>
 <?php require __DIR__ . '/../layouts/footer.php'; ?>

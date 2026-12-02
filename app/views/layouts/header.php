@@ -12,7 +12,7 @@ function navClass($key, $active) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?php echo htmlspecialchars($title ?? 'Sistema de Préstamo de Equipos', ENT_QUOTES, 'UTF-8'); ?></title>
-  <link rel="stylesheet" href="css/dashboard.css?v=20">
+  <link rel="stylesheet" href="css/dashboard.css?v=21">
 </head>
 <body>
   <header class="topbar">

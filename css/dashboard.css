@@ -391,6 +391,7 @@ button { font: inherit; }
 .vbadge { display: inline-flex; padding: 7px 12px; border-radius: 999px; font-size: .84rem; border: 1px solid #343b44; background: #20252b; white-space: nowrap; }
 .vok { color: #4ade80; }
 .vbad { color: #f87171; }
+.vskip { color: #9ca3af; }
 .review-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 24px; background: #20252b; color: #9aa3ad; }
 .review-foot p { margin: 0; font-size: .94rem; }
 .review-foot strong { color: #fff; }

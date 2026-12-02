@@ -39,15 +39,27 @@ function validar(fila, vistos) {
   if (fila.marca === '') return 'Marca obligatoria';
 
   var codigo = fila.codigo.toUpperCase();
-  if (vistos[codigo]) return 'Código repetido en el archivo';
-  vistos[codigo] = true;
+
+  // Si el código ya salió en el archivo no es un error: se ignora esta fila y se queda la primera aparición.
+  if (vistos[codigo]) {
+    fila.duplicada = true;
+    return '';
+  }
   if (EXISTENTES.indexOf(codigo) !== -1) return 'Código ya existe';
 
   if (TIPOS.indexOf(normalizar(fila.tipo)) === -1) return 'Tipo no existe';
   if (MARCAS.indexOf(normalizar(fila.marca)) === -1) return 'Marca no existe';
   if (fila.ambiente !== '' && fila.id_ambien === '') return 'Ambiente no existe';
   if (fila.id_estado === '') return 'Estado no existe';
+
+  // Solo los códigos que terminan válidos cuentan como "vistos" para las filas siguientes.
+  vistos[codigo] = true;
   return '';
+}
+
+// Una fila repetida en el archivo se omite en silencio (no cuenta como error ni se envía).
+function seIgnora(fila) {
+  return fila.duplicada === true;
 }
 
 // Procesa el contenido del archivo.
@@ -92,10 +104,15 @@ function selectorAmbiente(fila) {
 // Dibuja la tabla de revisión, los contadores y el resumen.
 function mostrarTabla() {
   var validas = 0;
+  var ignoradas = 0;
   for (var i = 0; i < filas.length; i++) {
-    if (filas[i].error === '') validas++;
+    if (seIgnora(filas[i])) {
+      ignoradas++;
+    } else if (filas[i].error === '') {
+      validas++;
+    }
   }
-  var conErrores = filas.length - validas;
+  var conErrores = filas.length - validas - ignoradas;
 
   $('cAll').textContent = filas.length;
   $('cOk').textContent = validas;
@@ -111,15 +128,18 @@ function mostrarTabla() {
   for (var n = 0; n < filas.length; n++) {
     var fila = filas[n];
     var tieneError = fila.error !== '';
-    // Según el filtro elegido se saltan las filas que no corresponden.
-    if ((filtro === 'ok' && tieneError) || (filtro === 'err' && !tieneError)) {
+    var ignorada = seIgnora(fila);
+    // Según el filtro elegido se saltan las filas que no corresponden (las repetidas solo salen en "Todas").
+    if ((filtro === 'ok' && (tieneError || ignorada)) || (filtro === 'err' && !tieneError)) {
       continue;
     }
 
-    // Etiqueta de validación: verde si la fila es válida, roja con el motivo si no.
+    // Etiqueta de validación: verde si es válida, gris si está repetida y roja con el motivo si tiene error.
     var etiqueta = '<span class="vbadge vok">&#10003; Válido</span>';
     if (tieneError) {
       etiqueta = '<span class="vbadge vbad">! ' + escapar(fila.error) + '</span>';
+    } else if (ignorada) {
+      etiqueta = '<span class="vbadge vskip">Repetido · se omite</span>';
     }
     var estado = fila.id_estado !== '' ? escapar(ESTADOS[fila.id_estado]) : '—';
 
@@ -138,9 +158,10 @@ function mostrarTabla() {
   $('rows').innerHTML = html;
 
   // Resumen del pie y texto del botón: cuántos equipos se crearán.
+  var omitidas = conErrores + ignoradas;
   var resumen = '<strong>' + validas + ' equipos</strong> listos para registrar';
-  if (conErrores > 0) {
-    resumen += ' · ' + conErrores + ' filas se omitirán';
+  if (omitidas > 0) {
+    resumen += ' · ' + omitidas + ' filas se omitirán';
   }
   $('summary').innerHTML = resumen;
   $('btnCreate').textContent = 'Crear ' + validas + ' equipos';
@@ -187,7 +208,7 @@ $('btnTemplateTxt').onclick = function () {
 $('btnCreate').onclick = function () {
   var validas = [];
   for (var i = 0; i < filas.length; i++) {
-    if (filas[i].error === '') {
+    if (filas[i].error === '' && !seIgnora(filas[i])) {
       validas.push({
         codigo: filas[i].codigo,
         tipo: filas[i].tipo,
